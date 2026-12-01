@@ -12,6 +12,8 @@ import { categories, categoryUrl, serviceUrl } from '../data/services';
 import { providers, providerUrl } from '../data/providers';
 import { events, eventDate } from '../data/events';
 import { faqLd } from '../lib/schema';
+import PostCard from '../components/blog/PostCard.astro';
+import { getPosts } from '../lib/blog';
 
 const faqs = pageFaqs('/');
 const svcUrl = (slug: string) => {
@@ -42,6 +44,7 @@ const faces = providers.filter((p) => p.hasProfile).slice(0, 12);
 const latestEvents = events.slice(0, 3);
 const firstPhoto = (slug: string) => listImages(`events/${slug}`)[0]?.image;
 const today = new Date().toISOString().slice(0, 10);
+const latestPosts = (await getPosts()).slice(0, 3);
 ---
 <BaseLayout
   title="Expert primary care physician in Dallas, TX"
@@ -286,6 +289,19 @@ const today = new Date().toISOString().slice(0, 10);
       </ul>
     </div>
   </section>
+
+  <!-- ============ LATEST ARTICLES ============ -->
+  {latestPosts.length > 0 && (
+    <section class="mx-auto max-w-7xl px-6 pt-24 lg:pt-32">
+      <div class="flex flex-wrap items-end justify-between gap-4">
+        <h2 class="text-4xl font-medium leading-tight text-navy lg:text-5xl">Latest news and articles</h2>
+        <a href="/blog/" class="font-semibold text-brand-dark hover:text-navy">View more articles</a>
+      </div>
+      <div class="mt-10 grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
+        {latestPosts.map((p) => <PostCard post={p} />)}
+      </div>
+    </section>
+  )}
 
   {faqs.length > 0 && (
     <div class="mx-auto max-w-7xl px-6 py-24 lg:py-32"><Faq faqs={faqs} title="Got questions? We’ve got answers" /></div>

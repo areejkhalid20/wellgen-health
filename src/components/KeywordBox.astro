@@ -6,9 +6,10 @@
 import seoData from '../data/seo.json';
 import { site } from '../data/site';
 
+interface Props { words?: string[] }
 const seo = (seoData as Record<string, any>)[Astro.url.pathname];
 // The keyword box copied from WordPress ("tags") if the page has one, otherwise focus keyword + keywords
-const words: string[] = seo ? (seo.tags?.length ? seo.tags : [seo.focusKeyword, ...(seo.keywords ?? [])]).filter(Boolean) : [];
+const words: string[] = !seo && Astro.props.words?.length ? Astro.props.words : seo ? (seo.tags?.length ? seo.tags : [seo.focusKeyword, ...(seo.keywords ?? [])]).filter(Boolean) : [];
 const unique = [...new Map(words.map((w) => [w.toLowerCase().trim(), w.trim()])).values()];
 const show = site.showKeywordBox && seo?.showKeywords !== false && unique.length > 0;
 ---

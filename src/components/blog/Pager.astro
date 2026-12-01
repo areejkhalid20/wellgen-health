@@ -1,0 +1,19 @@
+---
+// Page numbers under a post list. base is "/blog/" or "/blog/category/<topic>/"
+interface Props { current: number; last: number; base: string }
+const { current, last, base } = Astro.props;
+const href = (n: number) => (n === 1 ? base : `${base}${n}/`);
+const pages = Array.from({ length: last }, (_, i) => i + 1).filter((n) => n === 1 || n === last || Math.abs(n - current) <= 1);
+---
+{last > 1 && (
+  <nav aria-label="Pages" class="mt-16 flex flex-wrap items-center justify-center gap-2">
+    {current > 1 && <a href={href(current - 1)} rel="prev" class="rounded-full px-4 py-2 font-medium text-navy ring-1 ring-ice hover:ring-brand">Newer</a>}
+    {pages.map((n, i) => (
+      <>
+        {i > 0 && n - pages[i - 1] > 1 && <span class="px-1 text-muted">…</span>}
+        <a href={href(n)} aria-current={n === current ? 'page' : undefined} class="grid size-10 place-items-center rounded-full font-medium text-navy ring-1 ring-ice hover:ring-brand aria-[current=page]:bg-navy aria-[current=page]:text-white aria-[current=page]:ring-navy">{n}</a>
+      </>
+    ))}
+    {current < last && <a href={href(current + 1)} rel="next" class="rounded-full px-4 py-2 font-medium text-navy ring-1 ring-ice hover:ring-brand">Older</a>}
+  </nav>
+)}

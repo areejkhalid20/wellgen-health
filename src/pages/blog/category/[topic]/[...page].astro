@@ -1,0 +1,43 @@
+---
+// One topic: /blog/category/<topic>/, /blog/category/<topic>/2/ …
+import type { GetStaticPaths } from 'astro';
+import BaseLayout from '../../../../layouts/BaseLayout.astro';
+import Breadcrumbs from '../../../../components/Breadcrumbs.astro';
+import PostCard from '../../../../components/blog/PostCard.astro';
+import TopicNav from '../../../../components/blog/TopicNav.astro';
+import Pager from '../../../../components/blog/Pager.astro';
+import { getPosts, getTopics, topicUrl, type Post, type Topic } from '../../../../lib/blog';
+import { breadcrumbLd } from '../../../../lib/schema';
+
+export const getStaticPaths = (async ({ paginate }) => {
+  const [posts, topics] = await Promise.all([getPosts(), getTopics()]);
+  return topics.flatMap((topic) =>
+    paginate(posts.filter((p) => p.category?.slug === topic.slug), { pageSize: 12, params: { topic: topic.slug }, props: { topic } }),
+  );
+}) satisfies GetStaticPaths;
+
+const { page, topic } = Astro.props as { page: any; topic: Topic };
+const topics = await getTopics();
+const base = topicUrl(topic);
+---
+<BaseLayout
+  title={page.currentPage === 1 ? `${topic.title} articles` : `${topic.title} articles, page ${page.currentPage}`}
+  description={topic.description || `Health articles about ${topic.title.toLowerCase()} from WellGen Health's care team.`}
+  jsonLd={[breadcrumbLd([{ label: 'Resources', href: '/blog/' }, { label: topic.title, href: base }])]}
+>
+  <section class="bg-mist">
+    <div class="mx-auto max-w-7xl px-6 pb-10 pt-8 lg:pt-12">
+      <Breadcrumbs items={[{ label: 'Resources', href: '/blog/' }, { label: topic.title }]} />
+      <h1 class="mt-6 text-5xl font-medium leading-[1.04] text-navy lg:text-[4rem]">{topic.title}</h1>
+      {topic.description && <p class="mt-4 max-w-[56ch] text-lg text-muted">{topic.description}</p>}
+      {topic.service && <p class="mt-4"><a href={topic.service} class="font-semibold text-brand-dark hover:text-navy">See our {topic.title.toLowerCase()} services</a></p>}
+      <div class="mt-8"><TopicNav topics={topics} current={topic.slug} /></div>
+    </div>
+  </section>
+  <section class="mx-auto max-w-7xl px-6 py-14 lg:py-20">
+    <div class="grid gap-x-6 gap-y-14 sm:grid-cols-2 lg:grid-cols-3">
+      {(page.data as Post[]).map((p, i) => <PostCard post={p} eager={i < 3} />)}
+    </div>
+    <Pager current={page.currentPage} last={page.lastPage} base={base} />
+  </section>
+</BaseLayout>

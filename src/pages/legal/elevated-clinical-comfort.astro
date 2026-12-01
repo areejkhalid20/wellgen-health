@@ -1,0 +1,68 @@
+---
+// Elevated Clinical Comfort: a note from the creative director about how the clinics are designed.
+// The photos come from the clinic gallery on the About page (src/assets/images/pages/about/clinic/).
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import CtaBand from '../../components/CtaBand.astro';
+import { Image } from 'astro:assets';
+import { listImages } from '../../lib/images';
+import { breadcrumbLd } from '../../lib/schema';
+
+const photos = listImages('pages/about/clinic').slice(0, 5);
+const principles = [
+  { title: 'Soothing colors', text: 'Calm, considered palettes that lower stress the moment you walk in.' },
+  { title: 'Natural elements', text: 'Materials and touches from nature that make clinical spaces feel human.' },
+  { title: 'Comfortable surroundings', text: 'Harmonious rooms designed for a sense of safety and tranquility.' },
+];
+---
+<BaseLayout
+  title="Elevated Clinical Comfort"
+  description="Experience elevated clinical comfort. Our thoughtfully designed clinics use soothing colors and natural elements to reduce stress and support your healing."
+  jsonLd={[breadcrumbLd([{ label: 'Elevated Clinical Comfort', href: '/legal/elevated-clinical-comfort/' }])]}
+>
+  <section class="bg-mist">
+    <div class="mx-auto max-w-7xl px-6 pb-16 pt-8 lg:pb-24 lg:pt-12">
+      <div class="hero-rise"><Breadcrumbs items={[{ label: 'About', href: '/company/about-us/' }, { label: 'Elevated Clinical Comfort' }]} /></div>
+      <h1 class="hero-rise mt-6 max-w-[14ch] text-5xl font-medium leading-[1.04] tracking-[-0.01em] text-navy lg:text-[4.25rem]">Elevated Clinical Comfort</h1>
+      <p class="hero-rise-2 mt-5 max-w-[52ch] text-lg text-muted">Clinics designed to reduce stress, so every visit supports your well-being, physically and emotionally.</p>
+    </div>
+  </section>
+
+  {photos.length > 0 && (
+    <section class="mx-auto -mt-8 max-w-7xl px-6">
+      <ul class="grid grid-cols-2 gap-3 sm:grid-cols-4 sm:grid-rows-2">
+        {photos.map((p, i) => (
+          <li class:list={['overflow-hidden rounded-[1.5rem] bg-white', i === 0 && 'col-span-2 row-span-2']}>
+            <Image src={p.image} alt="" widths={i === 0 ? [600, 1000] : [300, 500]} sizes={i === 0 ? '50vw' : '25vw'} class="aspect-[4/3] h-full w-full object-cover" />
+          </li>
+        ))}
+      </ul>
+    </section>
+  )}
+
+  <section class="mx-auto max-w-4xl px-6 py-20 lg:py-28">
+    <figure>
+      <blockquote class="space-y-6 font-display text-2xl leading-relaxed text-navy lg:text-[1.75rem]">
+        <p>“I wanted to create thoughtfully designed clinics that would help reduce stress and enhance the overall patient experience. My goal was to prioritize patient comfort.</p>
+        <p>To achieve this, I carefully crafted spaces that incorporate soothing colors, natural elements, and comfortable, harmonious surroundings. I created an atmosphere that brings a sense of safety and tranquility to all of our patients, allowing them to feel cared for both physically and emotionally.</p>
+        <p>Many patients experience stress during doctor’s visits due to fear of the unknown or overwhelming medical details. By providing a calming environment, we aim to ease that stress and ensure every visit supports their well-being.</p>
+        <p>By merging comforting design with the practical needs of a clinic, I have created medical spaces that support the healthcare experience while leaving a lasting, positive impression.”</p>
+      </blockquote>
+      <figcaption class="mt-10 flex items-center gap-4">
+        <span class="h-px w-12 bg-brand"></span>
+        <span><span class="block font-semibold text-navy">Uzma Lone</span><span class="text-muted">Creative Director</span></span>
+      </figcaption>
+    </figure>
+
+    <ul class="mt-16 grid gap-4 sm:grid-cols-3">
+      {principles.map((p) => (
+        <li class="rounded-[1.5rem] bg-mist p-6">
+          <h2 class="font-display text-xl text-navy">{p.title}</h2>
+          <p class="mt-2 text-[15px] leading-relaxed text-muted">{p.text}</p>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <CtaBand title="See it for yourself" text="Book a visit at any of our six clinics in Dallas–Fort Worth and East Texas." primary={{ label: 'Book a visit', href: '/book-an-appointment/' }} secondary={{ label: 'Find a clinic', href: '/locations/' }} />
+</BaseLayout>

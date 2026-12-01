@@ -1,0 +1,110 @@
+---
+// One article: /blog/<slug>/ (same addresses as the WordPress blog)
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import PostCard from '../../components/blog/PostCard.astro';
+import Faq from '../../components/Faq.astro';
+import CtaBand from '../../components/CtaBand.astro';
+import { site } from '../../data/site';
+import { getPosts, postUrl, topicUrl, postDate, imageUrl, imageSrcset, readingMinutes, headingsOf, bodyHtml, type Post } from '../../lib/blog';
+import { breadcrumbLd, faqLd } from '../../lib/schema';
+
+export async function getStaticPaths() {
+  const posts = await getPosts();
+  return posts.map((post) => ({ params: { slug: post.slug }, props: { post } }));
+}
+const { post } = Astro.props as { post: Post };
+const all = await getPosts();
+const related = all.filter((p) => p._id !== post._id && p.category?.slug === post.category?.slug).slice(0, 3);
+const toc = headingsOf(post);
+const html = bodyHtml(post);
+const hero = imageUrl(post.mainImage, 1600, 900);
+const SITE = 'https://wellgen-health.com';
+const url = postUrl(post);
+const description = post.seo?.description || post.excerpt || `${post.title}: an article from WellGen Health.`;
+const faqs = post.faqs ?? [];
+
+const articleLd = {
+  '@context': 'https://schema.org',
+  '@type': 'MedicalWebPage',
+  headline: post.title,
+  description,
+  datePublished: post.publishedAt,
+  url: SITE + url,
+  image: hero || undefined,
+  publisher: { '@type': 'MedicalOrganization', name: 'WellGen Health', url: SITE },
+  mainEntityOfPage: SITE + url,
+};
+---
+<BaseLayout
+  title={post.seo?.title || post.title}
+  description={description}
+  image={hero || undefined}
+  keywords={[post.seo?.focusKeyword, ...(post.seo?.keywords ?? [])].filter(Boolean) as string[]}
+  jsonLd={[
+    breadcrumbLd([{ label: 'Resources', href: '/blog/' }, ...(post.category ? [{ label: post.category.title, href: topicUrl(post.category) }] : []), { label: post.title, href: url }]),
+    articleLd,
+    ...(faqs.length ? [faqLd(faqs)] : []),
+  ]}
+>
+  <header class="bg-mist">
+    <div class="mx-auto max-w-4xl px-6 pb-10 pt-8 lg:pt-12">
+      <Breadcrumbs items={[{ label: 'Resources', href: '/blog/' }, ...(post.category ? [{ label: post.category.title, href: topicUrl(post.category) }] : [])]} />
+      <h1 class="mt-6 text-4xl font-medium leading-[1.1] text-navy sm:text-5xl lg:text-[3.4rem]">{post.title}</h1>
+      <p class="mt-5 flex flex-wrap items-center gap-x-4 gap-y-1 text-muted">
+        {post.category && <a href={topicUrl(post.category)} class="font-medium text-brand-dark hover:text-navy">{post.category.title}</a>}
+        <time datetime={post.publishedAt}>{postDate(post.publishedAt)}</time>
+        <span>{readingMinutes(post)} min read</span>
+      </p>
+    </div>
+  </header>
+  {hero && (
+    <div class="bg-gradient-to-b from-mist from-50% to-white to-50%">
+      <div class="mx-auto max-w-5xl px-6">
+        <img src={hero} srcset={imageSrcset(post.mainImage, [640, 960, 1280, 1600], 16 / 9)} sizes="(min-width: 1024px) 64rem, 100vw" alt={post.mainImage?.alt ?? ''} width="1600" height="900" class="aspect-video w-full rounded-[2rem] object-cover" />
+      </div>
+    </div>
+  )}
+
+  <div class="mx-auto grid max-w-6xl gap-12 px-6 pt-14 lg:grid-cols-[minmax(0,1fr)_16rem] lg:gap-16 lg:pt-20">
+    <article class="prose-wellgen max-w-[70ch] [&_figure]:my-10 [&_figcaption]:mt-2 [&_figcaption]:text-sm [&_figcaption]:text-muted [&_img]:rounded-2xl" set:html={html} />
+    <aside class="space-y-8 lg:sticky lg:top-28 lg:self-start">
+      {toc.length > 1 && (
+        <nav aria-label="On this page">
+          <p class="text-sm font-semibold text-navy">On this page</p>
+          <ol class="mt-3 space-y-1 border-l border-ice">
+            {toc.map((h) => <li><a href={`#${h.id}`} class="-ml-px block border-l-2 border-transparent py-1 pl-4 text-[15px] leading-snug text-muted transition hover:border-brand hover:text-navy">{h.text}</a></li>)}
+          </ol>
+        </nav>
+      )}
+      <div class="rounded-[1.5rem] bg-navy p-6 text-white">
+        <p class="font-display text-xl">Talk to a provider</p>
+        <p class="mt-2 text-[15px] text-white/75">Questions about your own health? Book a visit at one of our six clinics.</p>
+        <a href={site.bookingUrl} class="mt-5 block rounded-full bg-cta px-5 py-3 text-center font-semibold text-white hover:bg-cta-dark">Book a visit</a>
+        {post.category?.service && <a href={post.category.service} class="mt-3 block text-center text-[15px] font-semibold text-sky hover:text-white">Our {post.category.title.toLowerCase()} services</a>}
+      </div>
+    </aside>
+  </div>
+
+  <div class="mx-auto max-w-6xl px-6 pt-10">
+    <p class="max-w-[70ch] rounded-2xl bg-surface p-5 text-sm leading-relaxed text-muted">This article is for general information and isn’t a substitute for medical advice. Talk to your provider about your own health. In an emergency, call 911.</p>
+  </div>
+
+  {faqs.length > 0 && (
+    <div class="mx-auto max-w-7xl px-6 pt-20"><Faq faqs={faqs} title="Questions about this topic" /></div>
+  )}
+
+  {related.length > 0 && (
+    <section class="mx-auto max-w-7xl px-6 pt-24">
+      <div class="flex flex-wrap items-end justify-between gap-4">
+        <h2 class="text-3xl font-medium text-navy lg:text-4xl">More on {post.category?.title.toLowerCase()}</h2>
+        {post.category && <a href={topicUrl(post.category)} class="font-semibold text-brand-dark hover:text-navy">All {post.category.title} articles</a>}
+      </div>
+      <div class="mt-10 grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
+        {related.map((p) => <PostCard post={p} />)}
+      </div>
+    </section>
+  )}
+
+  <CtaBand />
+</BaseLayout>

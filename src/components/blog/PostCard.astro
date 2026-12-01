@@ -1,0 +1,24 @@
+---
+import { type Post, postUrl, postDate, imageUrl, imageSrcset, readingMinutes } from '../../lib/blog';
+interface Props { post: Post; large?: boolean; eager?: boolean }
+const { post: p, large = false, eager = false } = Astro.props;
+const src = imageUrl(p.mainImage, 800, 500);
+---
+<article class:list={['group relative flex flex-col', large && 'lg:grid lg:grid-cols-[1.2fr_1fr] lg:items-center lg:gap-12']}>
+  <div class:list={['overflow-hidden rounded-[1.5rem] bg-mist', large ? 'aspect-[16/10]' : 'aspect-[16/10]']}>
+    {src
+      ? <img src={src} srcset={imageSrcset(p.mainImage, large ? [640, 960, 1280] : [400, 640, 800], 1.6)} sizes={large ? '(min-width: 1024px) 55vw, 92vw' : '(min-width: 1024px) 30vw, (min-width: 640px) 45vw, 92vw'} alt="" loading={eager ? 'eager' : 'lazy'} decoding="async" class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.04]" />
+      : <div class="grid h-full place-items-center bg-gradient-to-br from-mist to-ice"><span class="font-display text-2xl text-brand/50">WellGen Health</span></div>}
+  </div>
+  <div class:list={['flex flex-1 flex-col', large ? 'mt-6 lg:mt-0' : 'mt-5']}>
+    <p class="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted">
+      {p.category && <span class="font-medium text-brand-dark">{p.category.title}</span>}
+      <time datetime={p.publishedAt}>{postDate(p.publishedAt)}</time>
+      <span>{readingMinutes(p)} min read</span>
+    </p>
+    <h3 class:list={['mt-2 font-display leading-snug text-navy group-hover:text-brand-dark', large ? 'text-3xl lg:text-[2.5rem] lg:leading-[1.15]' : 'text-[1.4rem]']}>
+      <a href={postUrl(p)} class="after:absolute after:inset-0">{p.title}</a>
+    </h3>
+    {p.excerpt && <p class:list={['mt-3 text-muted', large ? 'text-lg' : 'line-clamp-3 text-[15px]']}>{p.excerpt}</p>}
+  </div>
+</article>

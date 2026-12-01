@@ -58,6 +58,10 @@
   .prose-wellgen ul { @apply mt-4 space-y-2.5; }
   .prose-wellgen ul > li { @apply relative pl-6; }
   .prose-wellgen ul > li::before { content: ""; @apply absolute left-0 top-[0.7em] size-2 rounded-full bg-brand; }
+  .prose-wellgen h4 { @apply mt-7 text-lg font-semibold text-navy; font-family: var(--font-sans); }
+  .prose-wellgen ol { @apply mt-4 list-decimal space-y-2.5 pl-6 marker:font-semibold marker:text-brand-dark; }
+  .prose-wellgen li > ul, .prose-wellgen li > ol { @apply mt-2.5; }
+  .prose-wellgen blockquote { @apply mt-8 border-l-4 border-brand pl-5 text-xl leading-snug text-navy; font-family: var(--font-display); }
   .prose-wellgen strong { @apply font-semibold text-navy; }
   .prose-wellgen a { @apply font-medium text-brand-dark underline decoration-brand/40 underline-offset-4 hover:decoration-brand-dark; }
   .prose-wellgen table { @apply mt-6 w-full overflow-hidden rounded-xl text-left text-[15px] ring-1 ring-ice; }

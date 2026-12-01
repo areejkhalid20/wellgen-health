@@ -52,4 +52,15 @@ const providers = defineCollection({
   }),
 });
 
-export const collections = { services, topics, providers };
+// Legal pages: src/content/legal/<slug>.md → /legal/<slug>/
+const legal = defineCollection({
+  loader: glob({ pattern: '**/*.md', base: './src/content/legal' }),
+  schema: z.object({
+    title: z.string(),
+    description: z.string(),
+    /** Shown under the title, e.g. "2026-12-01". Leave out if unknown. */
+    updated: z.string().optional(),
+  }),
+});
+
+export const collections = { services, topics, providers, legal };

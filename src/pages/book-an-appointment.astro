@@ -1,0 +1,223 @@
+---
+// Book an appointment. Every "Book" button on the site comes here; some pass ?location=<clinic>
+// and ?provider=<provider> so the form opens with those already chosen.
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import Photo from '../components/Photo.astro';
+import FormNotConnected from '../components/FormNotConnected.astro';
+import { site, locations, careNavigation } from '../data/site';
+import { providers } from '../data/providers';
+import { breadcrumbLd } from '../lib/schema';
+
+const bookable = providers.filter((p) => p.location);
+// Appointment time slots: change these to match clinic hours
+const timeSlots = ['9:00 AM', '9:30 AM', '10:00 AM', '10:30 AM', '11:00 AM', '11:30 AM', '12:00 PM', '1:00 PM', '1:30 PM', '2:00 PM', '2:30 PM', '3:00 PM', '3:30 PM', '4:00 PM'];
+const today = new Date().toISOString().slice(0, 10);
+const stepTitle = 'flex items-center gap-4 font-display text-3xl text-navy';
+const stepNum = 'grid size-10 shrink-0 place-items-center rounded-full bg-navy font-sans text-lg font-semibold text-white';
+---
+<BaseLayout
+  title="Book an appointment"
+  description="Book an appointment at WellGen Health. Choose a clinic and provider, pick a day and time, and we'll confirm your visit by phone or text."
+  jsonLd={[breadcrumbLd([{ label: 'Book an appointment', href: '/book-an-appointment/' }])]}
+>
+  <section class="bg-mist">
+    <div class="mx-auto max-w-7xl px-6 pb-12 pt-8 lg:pb-14 lg:pt-12">
+      <Breadcrumbs items={[{ label: 'Book an appointment' }]} />
+      <h1 class="mt-6 text-5xl font-medium leading-[1.04] text-navy lg:text-6xl">Book your appointment</h1>
+      <p class="mt-4 max-w-[58ch] text-lg text-muted">Personalized, compassionate care for every stage of life. Choose a clinic and provider, and we’ll confirm a time that works for you.</p>
+    </div>
+  </section>
+
+  <div class="mx-auto grid max-w-7xl gap-10 px-6 py-14 lg:grid-cols-[minmax(0,1fr)_22rem] lg:gap-14 lg:py-20">
+    <form id="booking" class="space-y-14" data-pending-form data-booking novalidate>
+      <!-- 1. Clinic -->
+      <fieldset>
+        <legend class={stepTitle}><span class={stepNum}>1</span>Choose a clinic</legend>
+        <ul class="mt-6 grid gap-3 sm:grid-cols-2">
+          {locations.map((l) => (
+            <li>
+              <label class="group flex h-full cursor-pointer gap-4 rounded-2xl bg-white p-3 ring-1 ring-ice transition hover:ring-brand has-[:checked]:bg-mist has-[:checked]:ring-2 has-[:checked]:ring-brand-dark has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-brand">
+                <input type="radio" name="location" value={l.slug} data-name={l.name} data-address={`${l.street}, ${l.city}`} data-phone={l.phone} class="sr-only" required />
+                <span class="size-20 shrink-0 overflow-hidden rounded-xl bg-mist">
+                  <Photo folder="locations" name={l.slug} alt="" widths={[160]} sizes="80px" hint={false} class="h-full w-full object-cover" />
+                </span>
+                <span class="min-w-0 py-1">
+                  <span class="block font-semibold text-navy">{l.name}</span>
+                  <span class="block text-sm text-muted">{l.street}</span>
+                  <span class="block text-sm text-muted">{l.city}</span>
+                </span>
+                <span class="ml-auto mt-1 grid size-6 shrink-0 place-items-center rounded-full ring-2 ring-ice group-has-[:checked]:bg-brand-dark group-has-[:checked]:ring-brand-dark" aria-hidden="true">
+                  <svg class="size-3.5 text-white opacity-0 group-has-[:checked]:opacity-100" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M16.7 5.3a1 1 0 0 1 0 1.4l-8 8a1 1 0 0 1-1.4 0l-4-4a1 1 0 1 1 1.4-1.4L8 12.6l7.3-7.3a1 1 0 0 1 1.4 0Z" clip-rule="evenodd"/></svg>
+                </span>
+              </label>
+            </li>
+          ))}
+        </ul>
+        <p class="mt-3 hidden text-sm font-medium text-cta" data-error="location">Please choose a clinic.</p>
+      </fieldset>
+
+      <!-- 2. Provider -->
+      <fieldset>
+        <legend class={stepTitle}><span class={stepNum}>2</span>Choose a provider</legend>
+        <p class="mt-2 text-[15px] text-muted sm:pl-14" data-provider-hint>Choose a clinic above to see the providers who work there.</p>
+        <ul class="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          <li>
+            <label class="flex h-full cursor-pointer items-center gap-3 rounded-2xl bg-white p-3 ring-1 ring-ice transition hover:ring-brand has-[:checked]:bg-mist has-[:checked]:ring-2 has-[:checked]:ring-brand-dark has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-brand">
+              <input type="radio" name="provider" value="" data-name="Any available provider" class="sr-only" checked />
+              <span class="grid size-14 shrink-0 place-items-center rounded-xl bg-navy text-white" aria-hidden="true">
+                <svg class="size-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="8" r="3.2"/><circle cx="17" cy="9" r="2.6"/><path d="M3 20a6 6 0 0 1 12 0M14 20a5 5 0 0 1 8-4"/></svg>
+              </span>
+              <span><span class="block font-semibold text-navy">Any available provider</span><span class="text-sm text-muted">The first open time</span></span>
+            </label>
+          </li>
+          {bookable.map((p) => (
+            <li data-at={p.location}>
+              <label class="flex h-full cursor-pointer items-center gap-3 rounded-2xl bg-white p-3 ring-1 ring-ice transition hover:ring-brand has-[:checked]:bg-mist has-[:checked]:ring-2 has-[:checked]:ring-brand-dark has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-brand">
+                <input type="radio" name="provider" value={p.slug} data-name={`${p.name}, ${p.credentials}`} data-location={p.location} class="sr-only" />
+                <span class="size-14 shrink-0 overflow-hidden rounded-xl bg-mist">
+                  <Photo folder="providers" name={p.slug} alt="" widths={[120]} sizes="56px" hint={false} class="h-full w-full object-cover" />
+                </span>
+                <span class="min-w-0"><span class="block font-semibold leading-snug text-navy">{p.name}</span><span class="text-sm text-muted">{p.credentials} · {p.role}</span></span>
+              </label>
+            </li>
+          ))}
+        </ul>
+      </fieldset>
+
+      <!-- 3. Date & time -->
+      <fieldset>
+        <legend class={stepTitle}><span class={stepNum}>3</span>Pick a day and time</legend>
+        <div class="mt-6 grid gap-6 sm:grid-cols-[16rem_minmax(0,1fr)]">
+          <div>
+            <label for="bk-date" class="wg-label">Preferred date</label>
+            <input id="bk-date" name="date" type="date" min={today} class="wg-input" required />
+            <p class="mt-2 hidden text-sm font-medium text-cta" data-error="date">Please pick a date.</p>
+          </div>
+          <div>
+            <p class="wg-label" id="time-label">Preferred time</p>
+            <ul class="flex flex-wrap gap-2" role="radiogroup" aria-labelledby="time-label">
+              {timeSlots.map((t) => (
+                <li>
+                  <label class="cursor-pointer">
+                    <input type="radio" name="time" value={t} class="peer sr-only" required />
+                    <span class="inline-block rounded-full bg-white px-4 py-2 text-[15px] font-medium text-navy ring-1 ring-ice transition hover:ring-brand peer-checked:bg-navy peer-checked:text-white peer-checked:ring-navy peer-focus-visible:ring-2 peer-focus-visible:ring-brand">{t}</span>
+                  </label>
+                </li>
+              ))}
+            </ul>
+            <p class="mt-2 hidden text-sm font-medium text-cta" data-error="time">Please pick a time.</p>
+          </div>
+        </div>
+        <p class="mt-4 text-sm text-muted">This is a request: we’ll confirm the exact time with you, or suggest the nearest one that’s free.</p>
+      </fieldset>
+
+      <!-- 4. Details -->
+      <fieldset>
+        <legend class={stepTitle}><span class={stepNum}>4</span>Your details</legend>
+        <div class="mt-6 grid gap-5 sm:grid-cols-2">
+          <div><label for="bk-first" class="wg-label">First name</label><input id="bk-first" name="first_name" class="wg-input" autocomplete="given-name" required /></div>
+          <div><label for="bk-last" class="wg-label">Last name</label><input id="bk-last" name="last_name" class="wg-input" autocomplete="family-name" required /></div>
+          <div><label for="bk-email" class="wg-label">Email</label><input id="bk-email" name="email" type="email" class="wg-input" autocomplete="email" required /></div>
+          <div><label for="bk-phone" class="wg-label">Phone</label><input id="bk-phone" name="phone" type="tel" class="wg-input" autocomplete="tel" required /></div>
+          <div class="sm:col-span-2">
+            <label for="bk-reason" class="wg-label">Reason for visit <span class="font-normal text-muted">(optional)</span></label>
+            <textarea id="bk-reason" name="reason" rows="3" class="wg-input" placeholder="A short note is enough, for example “annual physical” or “follow-up after hospital stay”."></textarea>
+          </div>
+          <div class="flex gap-3 rounded-xl bg-surface p-4 sm:col-span-2">
+            <input id="bk-sms" name="sms_opt_in" type="checkbox" class="mt-1 size-5 shrink-0 accent-brand-dark" />
+            <label for="bk-sms" class="text-sm leading-relaxed text-muted"><span class="font-medium text-navy">SMS opt-in.</span> By checking this box, I agree to receive SMS from WellGen Health. Message frequency may vary. Data rates may apply. Text HELP to {site.smsPhone.label} for assistance. Reply STOP to opt out. See our <a href="/legal/privacy-policy/" class="underline">Privacy Policy</a> and <a href="/legal/sms-terms-conditions/" class="underline">SMS Terms</a>.</label>
+          </div>
+        </div>
+      </fieldset>
+
+      <div class="flex flex-wrap items-center gap-4 border-t border-ice pt-8">
+        <button type="submit" class="rounded-full bg-cta px-10 py-4 text-lg font-semibold text-white transition hover:bg-cta-dark">Request appointment</button>
+        <p class="text-sm text-muted">For a medical emergency, call 911.</p>
+      </div>
+    </form>
+
+    <!-- Summary -->
+    <aside class="lg:sticky lg:top-28 lg:self-start">
+      <div class="rounded-[1.75rem] bg-navy p-7 text-white">
+        <h2 class="font-display text-2xl">Your visit</h2>
+        <dl class="mt-6 space-y-4 text-[15px]" aria-live="polite">
+          <div><dt class="text-white/55">Clinic</dt><dd class="font-medium" data-sum="location">Not chosen yet</dd><dd class="text-sm text-white/60" data-sum="address"></dd></div>
+          <div><dt class="text-white/55">Provider</dt><dd class="font-medium" data-sum="provider">Any available provider</dd></div>
+          <div><dt class="text-white/55">When</dt><dd class="font-medium" data-sum="when">Not chosen yet</dd></div>
+        </dl>
+        <button type="submit" form="booking" class="mt-7 w-full rounded-full bg-cta px-6 py-3.5 font-semibold text-white transition hover:bg-cta-dark">Request appointment</button>
+      </div>
+      <div class="mt-4 rounded-[1.75rem] bg-mist p-7">
+        <p class="font-semibold text-navy">Prefer to talk?</p>
+        <p class="mt-1 text-[15px] text-muted">Call us and we’ll book it for you.</p>
+        <a href={site.phone.href} class="mt-3 block font-display text-2xl text-brand-dark hover:text-navy" data-sum-phone>{site.phone.label}</a>
+        <hr class="my-5 border-ice" />
+        <p class="font-semibold text-navy">Just left the hospital?</p>
+        <p class="mt-1 text-[15px] text-muted">Our Care Navigation Center books your follow-up within 30 days.</p>
+        <a href={careNavigation.href} class="mt-2 inline-block font-semibold text-brand-dark hover:text-navy">Call {careNavigation.label}</a>
+      </div>
+    </aside>
+  </div>
+  <FormNotConnected />
+</BaseLayout>
+
+<script>
+  const form = document.querySelector<HTMLFormElement>('#booking')!;
+  const providerItems = [...form.querySelectorAll<HTMLElement>('[data-at]')];
+  const hint = form.querySelector<HTMLElement>('[data-provider-hint]');
+  const sum = (k: string) => document.querySelector<HTMLElement>(`[data-sum="${k}"]`);
+  const phoneLink = document.querySelector<HTMLAnchorElement>('[data-sum-phone]');
+  const radio = (name: string) => form.querySelector<HTMLInputElement>(`input[name="${name}"]:checked`);
+
+  function update() {
+    const loc = radio('location');
+    // only show providers who work at the chosen clinic
+    // no clinic yet: only "Any available provider" shows, so the list stays short
+    providerItems.forEach((li) => { li.hidden = !loc || li.dataset.at !== loc.value; });
+    const prov = radio('provider');
+    if (prov && prov.value && prov.closest('li')?.hidden) form.querySelector<HTMLInputElement>('input[name="provider"][value=""]')!.checked = true;
+    if (hint) hint.textContent = loc ? `Showing providers at ${loc.dataset.name}.` : 'Choose a clinic above to see the providers who work there.';
+
+    sum('location')!.textContent = loc ? `WellGen Health ${loc.dataset.name}` : 'Not chosen yet';
+    sum('address')!.textContent = loc?.dataset.address ?? '';
+    sum('provider')!.textContent = radio('provider')?.dataset.name ?? 'Any available provider';
+    if (phoneLink && loc?.dataset.phone) { phoneLink.textContent = loc.dataset.phone; phoneLink.href = `tel:+1${loc.dataset.phone.replace(/\D/g, '')}`; }
+    const date = form.querySelector<HTMLInputElement>('#bk-date')!.value;
+    const time = radio('time')?.value;
+    const day = date ? new Date(`${date}T12:00:00`).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' }) : '';
+    sum('when')!.textContent = day || time ? [day, time].filter(Boolean).join(' at ') : 'Not chosen yet';
+    // clear the "please choose" messages once they're answered
+    if (loc) form.querySelector('[data-error="location"]')?.classList.add('hidden');
+    if (date) form.querySelector('[data-error="date"]')?.classList.add('hidden');
+    if (time) form.querySelector('[data-error="time"]')?.classList.add('hidden');
+  }
+
+  // Open with a clinic/provider chosen when the link says so: ?location=mesquite&provider=lilian-mabiru-np
+  const params = new URLSearchParams(location.search);
+  const preLoc = form.querySelector<HTMLInputElement>(`input[name="location"][value="${CSS.escape(params.get('location') ?? '')}"]`);
+  const preProv = form.querySelector<HTMLInputElement>(`input[name="provider"][value="${CSS.escape(params.get('provider') ?? '')}"]`);
+  if (preProv && !preLoc) form.querySelector<HTMLInputElement>(`input[name="location"][value="${preProv.dataset.location}"]`)!.checked = true;
+  if (preLoc) preLoc.checked = true;
+  if (preProv) preProv.checked = true;
+
+  form.addEventListener('change', update);
+  form.addEventListener('input', update);
+  update();
+
+  // Friendly messages for the clinic, date and time choices (the other fields use the browser's own)
+  form.addEventListener('submit', (e) => {
+    let firstBad: HTMLElement | null = null;
+    for (const key of ['location', 'date', 'time']) {
+      const ok = key === 'date' ? !!form.querySelector<HTMLInputElement>('#bk-date')!.value : !!radio(key);
+      const msg = form.querySelector<HTMLElement>(`[data-error="${key}"]`);
+      msg?.classList.toggle('hidden', ok);
+      if (!ok && !firstBad) firstBad = msg?.closest('fieldset') ?? null;
+    }
+    if (firstBad) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      firstBad.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  }, { capture: true });
+</script>

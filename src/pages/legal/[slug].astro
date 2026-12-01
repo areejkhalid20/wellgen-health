@@ -1,0 +1,69 @@
+---
+// Legal pages (Privacy Policy, SMS Terms). The text lives in src/content/legal/<slug>.md
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import { site, legalLinks } from '../../data/site';
+import { breadcrumbLd } from '../../lib/schema';
+
+export async function getStaticPaths() {
+  const pages = await getCollection('legal');
+  return pages.map((entry) => ({ params: { slug: entry.id }, props: { entry } }));
+}
+const { entry } = Astro.props;
+const { Content, headings } = await render(entry);
+const toc = headings.filter((h) => h.depth === 2);
+const path = `/legal/${entry.id}/`;
+const updated = entry.data.updated
+  ? new Date(`${entry.data.updated}T12:00:00`).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })
+  : null;
+---
+<BaseLayout title={entry.data.title} description={entry.data.description} jsonLd={[breadcrumbLd([{ label: entry.data.title, href: path }])]}>
+  <section class="border-b border-ice bg-mist">
+    <div class="mx-auto max-w-7xl px-6 pb-12 pt-8 lg:pb-16 lg:pt-12">
+      <Breadcrumbs items={[{ label: 'Legal' }, { label: entry.data.title }]} />
+      <h1 class="mt-6 text-5xl font-medium leading-[1.05] text-navy lg:text-6xl">{entry.data.title}</h1>
+      {updated && <p class="mt-4 text-muted">Last updated <time datetime={entry.data.updated}>{updated}</time></p>}
+    </div>
+  </section>
+
+  <div class="mx-auto grid max-w-7xl gap-12 px-6 py-16 lg:grid-cols-[16rem_minmax(0,1fr)] lg:gap-20 lg:py-20">
+    <aside class="lg:sticky lg:top-28 lg:self-start">
+      {toc.length > 0 && (
+        <nav aria-label="On this page">
+          <p class="text-sm font-semibold text-navy">On this page</p>
+          <ol class="mt-3 space-y-1 border-l border-ice">
+            {toc.map((h) => (
+              <li><a href={`#${h.slug}`} class="-ml-px block border-l-2 border-transparent py-1 pl-4 text-[15px] text-muted transition hover:border-brand hover:text-navy">{h.text}</a></li>
+            ))}
+          </ol>
+        </nav>
+      )}
+      <nav aria-label="Other legal pages" class="mt-10">
+        <p class="text-sm font-semibold text-navy">Legal</p>
+        <ul class="mt-3 space-y-2 text-[15px]">
+          {legalLinks.map((l) => (
+            <li><a href={l.href} aria-current={l.href === path ? 'page' : undefined} class="text-muted hover:text-navy aria-[current=page]:font-semibold aria-[current=page]:text-navy">{l.label}</a></li>
+          ))}
+        </ul>
+      </nav>
+    </aside>
+
+    <article class="prose-wellgen max-w-[72ch] [&_h2]:scroll-mt-28">
+      <Content />
+    </article>
+  </div>
+
+  <section class="mx-auto max-w-7xl px-6 pb-20">
+    <div class="rounded-[1.75rem] bg-mist p-8 lg:flex lg:items-center lg:justify-between lg:p-10">
+      <div>
+        <h2 class="font-display text-2xl text-navy">Questions about this page?</h2>
+        <p class="mt-1 text-muted">Our team can help with privacy, records and messaging questions.</p>
+      </div>
+      <div class="mt-5 flex flex-wrap gap-3 lg:mt-0">
+        <a href={`mailto:${site.email}`} class="rounded-full bg-navy px-6 py-3 font-semibold text-white hover:bg-brand-dark">Email {site.email}</a>
+        <a href="/company/contact/" class="rounded-full bg-white px-6 py-3 font-semibold text-brand-dark ring-1 ring-ice hover:ring-brand">Contact us</a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

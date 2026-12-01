@@ -1,0 +1,85 @@
+---
+// Resources: /blog/, /blog/2/, /blog/3/ … (12 posts per page)
+import type { GetStaticPaths } from 'astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import PostCard from '../../components/blog/PostCard.astro';
+import TopicNav from '../../components/blog/TopicNav.astro';
+import Pager from '../../components/blog/Pager.astro';
+import { getPosts, getTopics, postUrl, postDate, type Post } from '../../lib/blog';
+import { breadcrumbLd } from '../../lib/schema';
+
+export const getStaticPaths = (async ({ paginate }) => {
+  const posts = await getPosts();
+  return paginate(posts, { pageSize: 12 });
+}) satisfies GetStaticPaths;
+
+const { page } = Astro.props;
+const posts = page.data as Post[];
+const all = await getPosts();
+const topics = await getTopics();
+const first = page.currentPage === 1;
+const [lead, ...rest] = first ? posts : [undefined, ...posts];
+const searchIndex = all.map((p) => ({ t: p.title, u: postUrl(p), d: postDate(p.publishedAt), c: p.category?.title ?? '', x: `${p.title} ${p.excerpt ?? ''} ${p.category?.title ?? ''}`.toLowerCase() }));
+---
+<BaseLayout
+  title={first ? 'Resources: health articles and wellness tips' : `Resources, page ${page.currentPage}`}
+  description="Health articles from WellGen Health's care team: chronic care, diabetes and hormones, weight, mental health, prevention and everyday wellness."
+  jsonLd={[breadcrumbLd([{ label: 'Resources', href: '/blog/' }])]}
+>
+  <section class="bg-mist">
+    <div class="mx-auto max-w-7xl px-6 pb-10 pt-8 lg:pt-12">
+      <Breadcrumbs items={[{ label: 'Resources' }]} />
+      <div class="mt-6 grid gap-6 lg:grid-cols-[1fr_24rem] lg:items-end">
+        <div>
+          <h1 class="text-5xl font-medium leading-[1.04] text-navy lg:text-[4rem]">Resources</h1>
+          <p class="mt-4 max-w-[56ch] text-lg text-muted">Practical health articles from our care team, to help you understand your health and get more from every visit.</p>
+        </div>
+        <div class="relative">
+          <label for="blog-search" class="sr-only">Search articles</label>
+          <svg class="pointer-events-none absolute left-4 top-1/2 size-5 -translate-y-1/2 text-brand-dark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <input id="blog-search" type="search" placeholder={`Search ${all.length} articles`} autocomplete="off" class="w-full rounded-full bg-white py-3.5 pl-12 pr-5 text-[16px] text-navy ring-1 ring-ice placeholder:text-muted focus:outline-none focus:ring-2 focus:ring-brand" />
+          <ul id="search-results" hidden class="absolute inset-x-0 top-full z-20 mt-2 max-h-96 overflow-y-auto rounded-2xl bg-white p-2 shadow-2xl ring-1 ring-ice"></ul>
+        </div>
+      </div>
+      <div class="mt-8"><TopicNav topics={topics} /></div>
+    </div>
+  </section>
+
+  <section class="mx-auto max-w-7xl px-6 py-14 lg:py-20">
+    {all.length === 0 && (
+      <div class="mx-auto max-w-lg rounded-[2rem] bg-mist p-10 text-center">
+        <p class="font-display text-3xl text-navy">Articles are on their way</p>
+        <p class="mt-2 text-muted">Our care team is preparing new health articles. Check back soon.</p>
+      </div>
+    )}
+    {lead && <PostCard post={lead} large eager />}
+    {rest.length > 0 && (
+      <div class:list={['grid gap-x-6 gap-y-14 sm:grid-cols-2 lg:grid-cols-3', lead && 'mt-16 border-t border-ice pt-16']}>
+        {rest.map((p) => p && <PostCard post={p} />)}
+      </div>
+    )}
+    <Pager current={page.currentPage} last={page.lastPage} base="/blog/" />
+  </section>
+</BaseLayout>
+
+<script is:inline type="application/json" id="search-data" set:html={JSON.stringify(searchIndex)}></script>
+<script>
+  // Search across every article (not just this page)
+  const input = document.querySelector<HTMLInputElement>('#blog-search');
+  const list = document.querySelector<HTMLUListElement>('#search-results');
+  const data: { t: string; u: string; d: string; c: string; x: string }[] = JSON.parse(document.getElementById('search-data')?.textContent || '[]');
+  const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
+  input?.addEventListener('input', () => {
+    if (!list) return;
+    const words = input.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+    if (!words.length) { list.hidden = true; return; }
+    const hits = data.filter((p) => words.every((w) => p.x.includes(w))).slice(0, 12);
+    list.innerHTML = hits.length
+      ? hits.map((p) => `<li><a href="${p.u}" class="block rounded-xl px-4 py-3 hover:bg-mist"><span class="block font-medium text-navy">${esc(p.t)}</span><span class="text-sm text-muted">${esc(p.c)} · ${p.d}</span></a></li>`).join('')
+      : '<li class="px-4 py-3 text-muted">No articles match that search.</li>';
+    list.hidden = false;
+  });
+  document.addEventListener('click', (e) => { if (list && !list.contains(e.target as Node) && e.target !== input) list.hidden = true; });
+  input?.addEventListener('keydown', (e) => { if (e.key === 'Escape' && list) list.hidden = true; });
+</script>
