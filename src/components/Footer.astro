@@ -13,14 +13,14 @@ const socials = Object.entries(site.social).filter(([, url]) => url);
       <Logo variant="light" />
       <p class="mt-4 max-w-xs text-sm">{site.tagline}. Primary and specialty care across six clinics in Texas.</p>
       <div class="mt-6 space-y-2 text-sm">
-        <a href={site.phone.href} class="block font-semibold text-white hover:text-cta">{site.phone.label}</a>
-        <a href={`mailto:${site.email}`} class="block hover:text-white">{site.email}</a>
+        <a href={site.phone.href} class="block font-semibold text-white hover:text-navy hover:underline underline-offset-4">{site.phone.label}</a>
+        <a href={`mailto:${site.email}`} class="block hover:text-navy hover:underline underline-offset-4">{site.email}</a>
       </div>
       <a href={site.bookingUrl} class="mt-6 inline-block rounded-full bg-cta px-5 py-2.5 text-sm font-semibold text-white hover:bg-cta-dark">Book online</a>
       {socials.length > 0 && (
         <ul class="mt-6 flex gap-4 text-sm">
           {socials.map(([name, url]) => (
-            <li><a href={url} class="capitalize hover:text-white" rel="noopener" target="_blank">{name}</a></li>
+            <li><a href={url} class="capitalize hover:text-navy hover:underline underline-offset-4" rel="noopener" target="_blank">{name}</a></li>
           ))}
         </ul>
       )}
@@ -32,10 +32,10 @@ const socials = Object.entries(site.social).filter(([, url]) => url);
       <ul class="mt-4 grid gap-4 text-sm sm:grid-cols-2">
         {locations.map((l) => (
           <li>
-            <a href={`/locations/${l.slug}/`} class="font-medium text-white hover:text-cta">{l.name}</a>
+            <a href={`/locations/${l.slug}/`} class="font-medium text-white hover:text-navy hover:underline underline-offset-4">{l.name}</a>
             <span class="block">{l.street}</span>
             <span class="block">{l.city}</span>
-            <a href={telHref(l.phone)} class="block hover:text-white">{l.phone}</a>
+            <a href={telHref(l.phone)} class="block hover:text-navy hover:underline underline-offset-4">{l.phone}</a>
           </li>
         ))}
       </ul>
@@ -45,14 +45,14 @@ const socials = Object.entries(site.social).filter(([, url]) => url);
     <div>
       <h2 class="font-display text-lg font-medium text-white">Services</h2>
       <ul class="mt-4 space-y-2 text-sm">
-        {categories.map((c) => <li><a href={categoryUrl(c)} class="hover:text-cta">{c.name}</a></li>)}
-        <li><a href={servicesHubUrl} class="font-medium text-navy hover:text-cta">All services</a></li>
+        {categories.map((c) => <li><a href={categoryUrl(c)} class="hover:text-navy hover:underline underline-offset-4">{c.name}</a></li>)}
+        <li><a href={servicesHubUrl} class="font-medium text-navy hover:text-white hover:underline underline-offset-4">All services</a></li>
       </ul>
       <h2 class="mt-8 font-display text-lg font-medium text-white">Find care</h2>
       <ul class="mt-4 space-y-2 text-sm">
-        <li><a href="/providers/" class="hover:text-cta">Providers</a></li>
-        <li><a href="/locations/" class="hover:text-cta">Locations</a></li>
-        {moreLinks.map((l) => <li><a href={l.href} class="hover:text-cta">{l.label}</a></li>)}
+        <li><a href="/providers/" class="hover:text-navy hover:underline underline-offset-4">Providers</a></li>
+        <li><a href="/locations/" class="hover:text-navy hover:underline underline-offset-4">Locations</a></li>
+        {moreLinks.map((l) => <li><a href={l.href} class="hover:text-navy hover:underline underline-offset-4">{l.label}</a></li>)}
       </ul>
     </div>
 
@@ -60,8 +60,8 @@ const socials = Object.entries(site.social).filter(([, url]) => url);
     <div>
       <h2 class="font-display text-lg font-medium text-white">Company</h2>
       <ul class="mt-4 space-y-2 text-sm">
-        {companyLinks.map((l) => <li><a href={l.href} class="hover:text-cta">{l.label}</a></li>)}
-        <li><a href="/blog/" class="hover:text-cta">Resources</a></li>
+        {companyLinks.map((l) => <li><a href={l.href} class="hover:text-navy hover:underline underline-offset-4">{l.label}</a></li>)}
+        <li><a href="/blog/" class="hover:text-navy hover:underline underline-offset-4">Resources</a></li>
       </ul>
     </div>
   </div>
@@ -70,7 +70,7 @@ const socials = Object.entries(site.social).filter(([, url]) => url);
     <div class="mx-auto flex max-w-7xl flex-col gap-3 px-6 py-6 text-xs sm:flex-row sm:items-center sm:justify-between">
       <p>© {year} {site.name}. All rights reserved.</p>
       <ul class="flex flex-wrap gap-x-5 gap-y-2">
-        {legalLinks.map((l) => <li><a href={l.href} class="hover:text-white">{l.label}</a></li>)}
+        {legalLinks.map((l) => <li><a href={l.href} class="hover:text-navy hover:underline underline-offset-4">{l.label}</a></li>)}
       </ul>
     </div>
   </div>

@@ -37,7 +37,7 @@ const stepNum = 'grid size-10 shrink-0 place-items-center rounded-full bg-navy f
         <ul class="mt-6 grid gap-3 sm:grid-cols-2">
           {locations.map((l) => (
             <li>
-              <label class="group flex h-full cursor-pointer gap-4 rounded-2xl bg-white p-3 ring-1 ring-ice transition hover:ring-brand has-[:checked]:bg-mist has-[:checked]:ring-2 has-[:checked]:ring-brand-dark has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-brand">
+              <label class="group flex h-full cursor-pointer gap-4 rounded-2xl bg-white p-3 ring-1 ring-field transition hover:ring-brand has-[:checked]:bg-mist has-[:checked]:ring-2 has-[:checked]:ring-brand-dark has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-brand">
                 <input type="radio" name="location" value={l.slug} data-name={l.name} data-address={`${l.street}, ${l.city}`} data-phone={l.phone} class="sr-only" required />
                 <span class="size-20 shrink-0 overflow-hidden rounded-xl bg-mist">
                   <Photo folder="locations" name={l.slug} alt="" widths={[160]} sizes="80px" hint={false} class="h-full w-full object-cover" />
@@ -47,7 +47,7 @@ const stepNum = 'grid size-10 shrink-0 place-items-center rounded-full bg-navy f
                   <span class="block text-sm text-muted">{l.street}</span>
                   <span class="block text-sm text-muted">{l.city}</span>
                 </span>
-                <span class="ml-auto mt-1 grid size-6 shrink-0 place-items-center rounded-full ring-2 ring-ice group-has-[:checked]:bg-brand-dark group-has-[:checked]:ring-brand-dark" aria-hidden="true">
+                <span class="ml-auto mt-1 grid size-6 shrink-0 place-items-center rounded-full ring-2 ring-field group-has-[:checked]:bg-brand-dark group-has-[:checked]:ring-brand-dark" aria-hidden="true">
                   <svg class="size-3.5 text-white opacity-0 group-has-[:checked]:opacity-100" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M16.7 5.3a1 1 0 0 1 0 1.4l-8 8a1 1 0 0 1-1.4 0l-4-4a1 1 0 1 1 1.4-1.4L8 12.6l7.3-7.3a1 1 0 0 1 1.4 0Z" clip-rule="evenodd"/></svg>
                 </span>
               </label>
@@ -63,7 +63,7 @@ const stepNum = 'grid size-10 shrink-0 place-items-center rounded-full bg-navy f
         <p class="mt-2 text-[15px] text-muted sm:pl-14" data-provider-hint>Choose a clinic above to see the providers who work there.</p>
         <ul class="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           <li>
-            <label class="flex h-full cursor-pointer items-center gap-3 rounded-2xl bg-white p-3 ring-1 ring-ice transition hover:ring-brand has-[:checked]:bg-mist has-[:checked]:ring-2 has-[:checked]:ring-brand-dark has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-brand">
+            <label class="flex h-full cursor-pointer items-center gap-3 rounded-2xl bg-white p-3 ring-1 ring-field transition hover:ring-brand has-[:checked]:bg-mist has-[:checked]:ring-2 has-[:checked]:ring-brand-dark has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-brand">
               <input type="radio" name="provider" value="" data-name="Any available provider" class="sr-only" checked />
               <span class="grid size-14 shrink-0 place-items-center rounded-xl bg-navy text-white" aria-hidden="true">
                 <svg class="size-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="8" r="3.2"/><circle cx="17" cy="9" r="2.6"/><path d="M3 20a6 6 0 0 1 12 0M14 20a5 5 0 0 1 8-4"/></svg>
@@ -73,7 +73,7 @@ const stepNum = 'grid size-10 shrink-0 place-items-center rounded-full bg-navy f
           </li>
           {bookable.map((p) => (
             <li data-at={p.location}>
-              <label class="flex h-full cursor-pointer items-center gap-3 rounded-2xl bg-white p-3 ring-1 ring-ice transition hover:ring-brand has-[:checked]:bg-mist has-[:checked]:ring-2 has-[:checked]:ring-brand-dark has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-brand">
+              <label class="flex h-full cursor-pointer items-center gap-3 rounded-2xl bg-white p-3 ring-1 ring-field transition hover:ring-brand has-[:checked]:bg-mist has-[:checked]:ring-2 has-[:checked]:ring-brand-dark has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-brand">
                 <input type="radio" name="provider" value={p.slug} data-name={`${p.name}, ${p.credentials}`} data-location={p.location} class="sr-only" />
                 <span class="size-14 shrink-0 overflow-hidden rounded-xl bg-mist">
                   <Photo folder="providers" name={p.slug} alt="" widths={[120]} sizes="56px" hint={false} class="h-full w-full object-cover" />
@@ -101,7 +101,7 @@ const stepNum = 'grid size-10 shrink-0 place-items-center rounded-full bg-navy f
                 <li>
                   <label class="cursor-pointer">
                     <input type="radio" name="time" value={t} class="peer sr-only" required />
-                    <span class="inline-block rounded-full bg-white px-4 py-2 text-[15px] font-medium text-navy ring-1 ring-ice transition hover:ring-brand peer-checked:bg-navy peer-checked:text-white peer-checked:ring-navy peer-focus-visible:ring-2 peer-focus-visible:ring-brand">{t}</span>
+                    <span class="inline-block rounded-full bg-white px-4 py-2 text-[15px] font-medium text-navy ring-1 ring-field transition hover:ring-brand peer-checked:bg-navy peer-checked:text-white peer-checked:ring-navy peer-focus-visible:ring-2 peer-focus-visible:ring-brand">{t}</span>
                   </label>
                 </li>
               ))}

@@ -1,7 +1,7 @@
 ---
 import Logo from './Logo.astro';
 import { categories, categoryUrl, serviceUrl, servicesHubUrl } from '../data/services';
-import { site, companyLinks, productLinks } from '../data/site';
+import { site, productLinks } from '../data/site';
 
 const current = Astro.url.pathname;
 const isActive = (href: string) => current === href || (href !== '/' && current.startsWith(href));
@@ -9,10 +9,10 @@ const isActive = (href: string) => current === href || (href !== '/' && current.
 const simpleLinks = [
   { label: 'Locations', href: '/locations/' },
   { label: 'Providers', href: '/providers/' },
-  { label: 'Care Navigation', href: '/care-navigation/' },
   { label: 'Resources', href: '/blog/' },
 ];
-const aboutLinks = companyLinks;
+const about = { label: 'About', href: '/company/about-us/' };
+const careNav = { label: 'Care Navigation', href: '/care-navigation/' };
 const chevron = 'M5.2 7.2a.75.75 0 0 1 1.06 0L10 10.94l3.74-3.74a.75.75 0 1 1 1.06 1.06l-4.27 4.27a.75.75 0 0 1-1.06 0L5.2 8.26a.75.75 0 0 1 0-1.06Z';
 ---
 <header class="group/header sticky top-0 z-50 bg-brand/95 backdrop-blur transition-shadow data-[scrolled=true]:shadow-[0_8px_24px_-12px_rgba(23,50,77,0.25)]" data-header>
@@ -110,29 +110,14 @@ const chevron = 'M5.2 7.2a.75.75 0 0 1 1.06 0L10 10.94l3.74-3.74a.75.75 0 1 1 1.
           </div>
         </li>
 
-        <!-- About dropdown -->
-        <li class="relative" data-dropdown>
-          <button
-            type="button"
-            class="flex items-center gap-1 rounded-md px-3 py-2 font-medium hover:text-white"
-            aria-expanded="false"
-            aria-controls="menu-about"
-            data-dropdown-trigger
-          >
-            About
-            <svg class="size-4 transition-transform" data-chevron viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M5.2 7.2a.75.75 0 0 1 1.06 0L10 10.94l3.74-3.74a.75.75 0 1 1 1.06 1.06l-4.27 4.27a.75.75 0 0 1-1.06 0L5.2 8.26a.75.75 0 0 1 0-1.06Z" clip-rule="evenodd"/></svg>
-          </button>
-          <div
-            id="menu-about"
-            class="invisible absolute right-0 top-full w-60 pt-3 opacity-0 transition duration-150 data-[open=true]:visible data-[open=true]:opacity-100"
-            data-dropdown-panel
-          >
-            <ul class="rounded-xl border border-navy/10 bg-white p-2 shadow-xl">
-              {aboutLinks.map((l) => (
-                <li><a href={l.href} class="block rounded-md px-3 py-2 text-sm text-ink hover:bg-surface hover:text-brand-ink">{l.label}</a></li>
-              ))}
-            </ul>
-          </div>
+        <!-- About: a plain link; the other company pages are in the footer -->
+        <li>
+          <a href={about.href} class:list={['whitespace-nowrap rounded-md px-2.5 py-2 font-medium hover:text-white xl:px-3', current.startsWith('/company/') && 'text-white']}>{about.label}</a>
+        </li>
+
+        <!-- Care Navigation: last item, highlighted in red with a slow "breathing" glow -->
+        <li class="ml-2">
+          <a href={careNav.href} aria-current={isActive(careNav.href) ? 'page' : undefined} class="care-breathe inline-block whitespace-nowrap px-2.5 py-2 font-bold text-cta hover:underline hover:underline-offset-4">{careNav.label}</a>
         </li>
       </ul>
     </nav>
@@ -191,15 +176,8 @@ const chevron = 'M5.2 7.2a.75.75 0 0 1 1.06 0L10 10.94l3.74-3.74a.75.75 0 1 1 1.
           {productLinks.map((l) => <li><a href={l.href} class="block py-1.5 text-sm text-ink">{l.label}</a></li>)}
         </ul>
       </details>
-      <details class="group border-b border-navy/10">
-        <summary class="flex cursor-pointer list-none items-center justify-between py-3 font-medium">
-          About
-          <span class="text-xl leading-none text-brand-ink group-open:rotate-45 transition-transform" aria-hidden="true">+</span>
-        </summary>
-        <ul class="pb-3 pl-3">
-          {aboutLinks.map((l) => <li><a href={l.href} class="block py-1.5 text-sm text-ink">{l.label}</a></li>)}
-        </ul>
-      </details>
+      <a href={about.href} class="block border-b border-navy/10 py-3 font-medium">{about.label}</a>
+      <a href={careNav.href} class="care-breathe block border-b border-navy/10 py-3 font-bold text-cta">{careNav.label}</a>
       <div class="mt-5 grid gap-3">
         <a href={site.bookingUrl} class="rounded-full bg-cta px-5 py-3 text-center font-semibold text-white">Book online</a>
         <a href={site.phone.href} class="rounded-full border border-navy/20 px-5 py-3 text-center font-medium text-navy">Call {site.phone.label}</a>

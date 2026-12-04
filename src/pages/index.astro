@@ -76,7 +76,7 @@ const latestPosts = (await getPosts()).slice(0, 3);
         ))}
       </div>
 
-      <form id="callback" class="rounded-[1.75rem] bg-white/95 p-6 text-ink shadow-2xl backdrop-blur lg:p-8" data-pending-form>
+      <form id="callback" class="rounded-[1.75rem] ring-1 ring-field bg-white/95 p-6 text-ink shadow-2xl backdrop-blur lg:p-8" data-pending-form>
         <h2 class="font-display text-[1.75rem] leading-tight text-navy">Schedule a call back</h2>
         <p class="mt-1 text-[15px] text-muted">We’ll call you at your preferred time.</p>
         <div class="mt-5 grid gap-3.5 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
@@ -177,7 +177,7 @@ const latestPosts = (await getPosts()).slice(0, 3);
         <p class="mt-8 text-[15px] text-white/70">Prefer to talk? Call <a href={site.phone.href} class="font-semibold text-white underline-offset-4 hover:underline">{site.phone.label}</a></p>
       </div>
 
-      <form class="rounded-[2rem] bg-white p-7 text-ink lg:p-10" data-pending-form data-booking>
+      <form class="rounded-[2rem] bg-white ring-1 ring-field p-7 text-ink lg:p-10" data-pending-form data-booking>
         <div class="grid gap-5 sm:grid-cols-2">
           <div><label for="bk-first" class="wg-label">First name</label><input id="bk-first" name="first_name" class="wg-input" autocomplete="given-name" required /></div>
           <div><label for="bk-last" class="wg-label">Last name</label><input id="bk-last" name="last_name" class="wg-input" autocomplete="family-name" required /></div>

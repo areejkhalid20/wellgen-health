@@ -14,14 +14,19 @@ const unique = [...new Map(words.map((w) => [w.toLowerCase().trim(), w.trim()]))
 const show = site.showKeywordBox && seo?.showKeywords !== false && unique.length > 0;
 ---
 {show && (
-  <section aria-labelledby="related-searches" class="border-t border-ice bg-surface">
-    <div class="mx-auto max-w-7xl px-6 py-10">
-      <h2 id="related-searches" class="text-base font-semibold text-navy">Related searches</h2>
-      <ul class="mt-4 flex flex-wrap gap-2">
-        {unique.map((w) => (
-          <li class="rounded-full bg-white px-3.5 py-1.5 text-sm text-muted ring-1 ring-ice">{w}</li>
-        ))}
-      </ul>
+  <section class="border-t border-ice bg-surface">
+    <div class="mx-auto max-w-7xl px-6 py-6">
+      <details class="group">
+        <summary class="flex cursor-pointer list-none items-center justify-between gap-4 rounded-xl py-2 text-base font-semibold text-navy [&::-webkit-details-marker]:hidden">
+          <h2 class="text-base font-semibold" style="font-family: var(--font-sans)">Related searches <span class="font-normal text-muted">({unique.length})</span></h2>
+          <span class="grid size-8 shrink-0 place-items-center rounded-full bg-white text-xl leading-none text-brand-dark ring-1 ring-ice transition-transform group-open:rotate-45" aria-hidden="true">+</span>
+        </summary>
+        <ul class="mt-3 flex flex-wrap gap-2 pb-2">
+          {unique.map((w) => (
+            <li class="rounded-full bg-white px-3.5 py-1.5 text-sm text-muted ring-1 ring-ice">{w}</li>
+          ))}
+        </ul>
+      </details>
     </div>
   </section>
 )}
