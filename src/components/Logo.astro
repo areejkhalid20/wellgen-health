@@ -7,9 +7,12 @@ import { site } from '../data/site';
 
 interface Props {
   variant?: 'dark' | 'light';
+  size?: 'md' | 'lg';
   class?: string;
 }
-const { variant = 'dark', class: className = '' } = Astro.props;
+const { variant = 'dark', size = 'md', class: className = '' } = Astro.props;
+// Logo height: md = header, lg = footer. Change the h-… values to resize.
+const height = size === 'lg' ? 'h-20 lg:h-24' : 'h-14 lg:h-[4.5rem]';
 const exists = (f: string) => fs.existsSync(path.join(process.cwd(), 'public', 'images', f));
 // On dark backgrounds use the white logo if it's there (public/images/wellgen-logo-white.png)
 const useWhite = variant === 'light' && exists('wellgen-logo-white.png');
@@ -23,7 +26,7 @@ const src = useWhite ? '/images/wellgen-logo-white.png' : '/images/wellgen-logo.
       alt={site.name}
       width="250"
       height="100"
-      class={`h-12 w-auto lg:h-14 ${variant === 'light' && !useWhite ? 'rounded-md bg-white px-2 py-1' : ''}`}
+      class={`${height} w-auto ${variant === 'light' && !useWhite ? 'rounded-md bg-white px-2 py-1' : ''}`}
     />
   ) : (
     <span class={`text-2xl font-semibold tracking-tight ${variant === 'light' ? 'text-white' : 'text-navy'}`}>

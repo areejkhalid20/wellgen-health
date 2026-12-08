@@ -10,13 +10,13 @@ const socials = Object.entries(site.social).filter(([, url]) => url);
   <div class="mx-auto grid max-w-7xl gap-10 px-6 py-14 md:grid-cols-2 lg:grid-cols-[1.2fr_1.6fr_1fr_1fr]">
     <!-- Brand -->
     <div>
-      <Logo variant="light" />
+      <Logo variant="light" size="lg" />
       <p class="mt-4 max-w-xs text-sm">{site.tagline}. Primary and specialty care across six clinics in Texas.</p>
-      <div class="mt-6 space-y-2 text-sm">
-        <a href={site.phone.href} class="block font-semibold text-white hover:text-navy hover:underline underline-offset-4">{site.phone.label}</a>
+      <div class="mt-6 space-y-2 text-[15px]">
+        <a href={site.phone.href} class="inline-flex items-center gap-2 text-xl font-semibold text-white hover:text-navy hover:underline underline-offset-4"><svg class="size-5 shrink-0" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M2 3.5A1.5 1.5 0 0 1 3.5 2h1.15a1.5 1.5 0 0 1 1.46 1.14l.6 2.42a1.5 1.5 0 0 1-.6 1.6l-.94.66a10.5 10.5 0 0 0 5.01 5.01l.66-.94a1.5 1.5 0 0 1 1.6-.6l2.42.6A1.5 1.5 0 0 1 18 15.35v1.15a1.5 1.5 0 0 1-1.5 1.5H15C8.37 18 2 11.63 2 5V3.5Z"/></svg>{site.phone.label}</a>
         <a href={`mailto:${site.email}`} class="block hover:text-navy hover:underline underline-offset-4">{site.email}</a>
       </div>
-      <a href={site.bookingUrl} class="mt-6 inline-block rounded-full bg-cta px-5 py-2.5 text-sm font-semibold text-white hover:bg-cta-dark">Book online</a>
+      <a href={site.bookingUrl} class="mt-6 inline-block rounded-full bg-cta px-7 py-3 text-base font-semibold text-white hover:bg-cta-dark">Book online</a>
       {socials.length > 0 && (
         <ul class="mt-6 flex gap-4 text-sm">
           {socials.map(([name, url]) => (

@@ -145,11 +145,11 @@ const latestPosts = (await getPosts()).slice(0, 3);
       {categories.map((c, i) => (
         <div class="bg-white p-7 lg:p-9">
           <p class="font-display text-5xl text-brand/40">0{i + 1}</p>
-          <h3 class="mt-3 font-display text-2xl text-navy"><a href={categoryUrl(c)} class="hover:text-brand-dark">{c.name}</a></h3>
+          <h3 class="mt-3 font-display text-2xl text-navy"><a href={categoryUrl(c)} class="hover:text-brand-dark hover:underline hover:underline-offset-4">{c.name}</a></h3>
           <p class="mt-2 text-[15px] text-muted">{c.summary}</p>
           <ul class="mt-6 space-y-1">
             {c.services.map((s) => (
-              <li><a href={serviceUrl(c, s)} class="group flex items-center justify-between gap-3 rounded-lg py-2 text-[16px] text-ink transition hover:text-brand-dark">{s.name}<span aria-hidden="true" class="text-ice transition group-hover:translate-x-0.5 group-hover:text-brand">→</span></a></li>
+              <li><a href={serviceUrl(c, s)} class="group -mx-3 flex items-center justify-between gap-3 rounded-lg px-3 py-2 text-[16px] text-ink transition-colors hover:bg-brand hover:text-white">{s.name}<span aria-hidden="true" class="text-brand/50 transition group-hover:translate-x-0.5 group-hover:text-white">→</span></a></li>
             ))}
           </ul>
         </div>
