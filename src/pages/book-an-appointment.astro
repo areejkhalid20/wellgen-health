@@ -195,10 +195,14 @@ const stepNum = 'grid size-10 shrink-0 place-items-center rounded-full bg-navy f
 
   // Open with a clinic/provider chosen when the link says so: ?location=mesquite&provider=lilian-mabiru-np
   const params = new URLSearchParams(location.search);
-  const preLoc = form.querySelector<HTMLInputElement>(`input[name="location"][value="${CSS.escape(params.get('location') ?? '')}"]`);
-  const preProv = form.querySelector<HTMLInputElement>(`input[name="provider"][value="${CSS.escape(params.get('provider') ?? '')}"]`);
-  if (preProv && !preLoc) form.querySelector<HTMLInputElement>(`input[name="location"][value="${preProv.dataset.location}"]`)!.checked = true;
+  const wantLoc = params.get('location') ?? '';
+  const wantProv = params.get('provider') ?? '';
+  const preLoc = wantLoc ? form.querySelector<HTMLInputElement>(`input[name="location"][value="${CSS.escape(wantLoc)}"]`) : null;
+  const preProv = wantProv ? form.querySelector<HTMLInputElement>(`input[name="provider"][value="${CSS.escape(wantProv)}"]`) : null;
+  // A provider link without a clinic: choose that provider's clinic too
+  const provClinic = preProv?.dataset.location ? form.querySelector<HTMLInputElement>(`input[name="location"][value="${CSS.escape(preProv.dataset.location)}"]`) : null;
   if (preLoc) preLoc.checked = true;
+  else if (provClinic) provClinic.checked = true;
   if (preProv) preProv.checked = true;
 
   form.addEventListener('change', update);

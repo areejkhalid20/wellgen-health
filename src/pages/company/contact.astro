@@ -39,14 +39,21 @@ const faqs = pageFaqs('/company/contact/');
         <table class="w-full text-left text-[15px]">
           <caption class="bg-mist px-6 py-4 text-left font-display text-2xl text-navy">Clinic phone and fax</caption>
           <thead class="text-sm text-muted">
-            <tr class="border-b border-ice"><th scope="col" class="px-6 py-3 font-medium">Clinic</th><th scope="col" class="px-6 py-3 font-medium">Phone</th><th scope="col" class="px-6 py-3 font-medium">Fax</th></tr>
+            <tr class="border-b border-ice"><th scope="col" class="px-5 py-3 font-medium sm:px-6">Clinic</th><th scope="col" class="hidden px-6 py-3 font-medium sm:table-cell">Phone</th><th scope="col" class="hidden px-6 py-3 font-medium sm:table-cell">Fax</th></tr>
           </thead>
           <tbody class="divide-y divide-ice">
             {locations.map((l) => (
               <tr>
-                <th scope="row" class="px-6 py-3.5 font-medium text-navy"><a href={locationUrl(l)} class="hover:text-brand-dark">{l.name}</a><span class="block text-sm font-normal text-muted">{l.city.replace(/ \d+$/, '')}</span></th>
-                <td class="px-6 py-3.5"><a href={telHref(l.phone)} class="font-medium text-brand-dark hover:text-navy">{l.phone}</a></td>
-                <td class="px-6 py-3.5 text-ink">{l.fax}</td>
+                <th scope="row" class="px-5 py-3.5 font-medium text-navy sm:px-6">
+                  <a href={locationUrl(l)} class="hover:text-brand-dark">{l.name}</a><span class="block text-sm font-normal text-muted">{l.city.replace(/ \d+$/, '')}</span>
+                  <!-- Phones: shown here on small screens, in their own columns from tablet width -->
+                  <span class="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-[15px] font-normal sm:hidden">
+                    <a href={telHref(l.phone)} class="whitespace-nowrap font-medium text-brand-dark hover:text-navy">Phone {l.phone}</a>
+                    <span class="whitespace-nowrap text-ink">Fax {l.fax}</span>
+                  </span>
+                </th>
+                <td class="hidden whitespace-nowrap px-6 py-3.5 sm:table-cell"><a href={telHref(l.phone)} class="font-medium text-brand-dark hover:text-navy">{l.phone}</a></td>
+                <td class="hidden whitespace-nowrap px-6 py-3.5 text-ink sm:table-cell">{l.fax}</td>
               </tr>
             ))}
           </tbody>
