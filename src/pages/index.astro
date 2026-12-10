@@ -38,6 +38,7 @@ const intents = [
   { title: 'I’m looking for a provider', text: 'Physicians, nurse practitioners and physician assistants.', href: '/providers/', action: 'Find a provider', icon: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM4 21a8 8 0 0 1 16 0' },
 ];
 
+// Call-back times: must match CALLBACK_TIMES in backend/src/leads.php
 const timeSlots = ['9:00 AM', '10:00 AM', '11:00 AM', '12:00 PM', '1:00 PM', '2:00 PM', '3:00 PM', '4:00 PM'];
 const bookable = providers.filter((p) => p.location);
 const faces = providers.filter((p) => p.hasProfile).slice(0, 12);
@@ -45,6 +46,8 @@ const latestEvents = events.slice(0, 3);
 const firstPhoto = (slug: string) => listImages(`events/${slug}`)[0]?.image;
 const today = new Date().toISOString().slice(0, 10);
 const latestPosts = (await getPosts()).slice(0, 3);
+import Turnstile from '../components/Turnstile.astro';
+import { apiReady } from '../lib/booking-api';
 ---
 <BaseLayout
   title="Expert primary care physician in Dallas, TX"
@@ -76,7 +79,7 @@ const latestPosts = (await getPosts()).slice(0, 3);
         ))}
       </div>
 
-      <form id="callback" class="rounded-[1.75rem] ring-1 ring-field bg-white/95 p-6 text-ink shadow-2xl backdrop-blur lg:p-8" data-pending-form>
+      <form id="callback" class="rounded-[1.75rem] ring-1 ring-field bg-white/95 p-6 text-ink shadow-2xl backdrop-blur lg:p-8" data-pending-form={apiReady ? undefined : ''} data-callback novalidate>
         <h2 class="font-display text-[1.75rem] leading-tight text-navy">Schedule a call back</h2>
         <p class="mt-1 text-[15px] text-muted">We’ll call you at your preferred time.</p>
         <div class="mt-5 grid gap-3.5 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
@@ -93,7 +96,14 @@ const latestPosts = (await getPosts()).slice(0, 3);
             </select>
           </div>
         </div>
-        <button type="submit" class="mt-5 w-full rounded-full bg-cta px-6 py-3.5 font-semibold text-white transition hover:bg-cta-dark">Schedule call back</button>
+        <input type="text" name="company" tabindex="-1" autocomplete="off" aria-hidden="true" class="absolute -left-[9999px] size-px opacity-0" />
+        <Turnstile />
+        <button type="submit" class="mt-5 w-full rounded-full bg-cta px-6 py-3.5 font-semibold text-white transition hover:bg-cta-dark" data-submit>Schedule call back</button>
+        <div class="hidden" data-done role="status" tabindex="-1">
+          <p class="font-display text-[1.75rem] leading-tight text-navy">Call back requested</p>
+          <p class="mt-2 text-[15px] text-muted" data-done-text></p>
+          <button type="button" class="mt-4 text-sm font-semibold text-brand-dark underline-offset-4 hover:underline" data-again>Request another call back</button>
+        </div>
       </form>
     </div>
 
@@ -164,7 +174,7 @@ const latestPosts = (await getPosts()).slice(0, 3);
         <h2 class="text-4xl font-medium leading-tight lg:text-5xl">Book an appointment</h2>
         <p class="mt-4 max-w-[42ch] text-lg text-white/80">Tell us when and where suits you. Our team confirms your visit by phone or text.</p>
         <ol class="mt-10 space-y-6">
-          {[['Choose a clinic and provider', 'Or leave the provider open and we’ll match you.'], ['Pick a day and time', 'We’ll hold the closest available slot.'], ['We confirm with you', 'You’ll get a call or text to confirm the details.']].map(([t, d], i) => (
+          {[['Choose a clinic and provider', 'See who works at each clinic.'], ['Pick a free day and time', 'Only times that are really free are shown, and we hold yours.'], ['We confirm with you', 'You’ll get an email once our team confirms it.']].map(([t, d], i) => (
             <li class="flex gap-4">
               <span class="grid size-10 shrink-0 place-items-center rounded-full bg-white/10 font-display text-xl text-sky ring-1 ring-white/20">{i + 1}</span>
               <span><span class="block font-semibold">{t}</span><span class="text-[15px] text-white/70">{d}</span></span>
@@ -177,7 +187,7 @@ const latestPosts = (await getPosts()).slice(0, 3);
         <p class="mt-8 text-[15px] text-white/70">Prefer to talk? Call <a href={site.phone.href} class="font-semibold text-white underline-offset-4 hover:underline">{site.phone.label}</a></p>
       </div>
 
-      <form class="rounded-[2rem] bg-white ring-1 ring-field p-7 text-ink lg:p-10" data-pending-form data-booking>
+      <form class="rounded-[2rem] bg-white ring-1 ring-field p-7 text-ink lg:p-10" data-pending-form={apiReady ? undefined : ''} data-booking data-home-booking novalidate>
         <div class="grid gap-5 sm:grid-cols-2">
           <div><label for="bk-first" class="wg-label">First name</label><input id="bk-first" name="first_name" class="wg-input" autocomplete="given-name" required /></div>
           <div><label for="bk-last" class="wg-label">Last name</label><input id="bk-last" name="last_name" class="wg-input" autocomplete="family-name" required /></div>
@@ -192,26 +202,39 @@ const latestPosts = (await getPosts()).slice(0, 3);
           </div>
           <div>
             <label for="bk-provider" class="wg-label">Provider</label>
-            <select id="bk-provider" name="provider" class="wg-input">
-              <option value="">Any available provider</option>
+            <select id="bk-provider" name="provider" class="wg-input" required>
+              <option value="">Select a provider</option>
               {bookable.map((p) => <option value={p.slug} data-location={p.location}>{p.name}, {p.credentials}</option>)}
             </select>
           </div>
-          <div><label for="bk-date" class="wg-label">Preferred date</label><input id="bk-date" name="date" type="date" min={today} class="wg-input" required /></div>
           <div>
-            <label for="bk-time" class="wg-label">Preferred time</label>
-            <select id="bk-time" name="time" class="wg-input" required>
-              <option value="">Select a time</option>
-              {timeSlots.map((t) => <option>{t}</option>)}
+            <label for="bk-date" class="wg-label">Day</label>
+            <select id="bk-date" name="date" class="wg-input" required disabled>
+              <option value="">Choose a provider first</option>
             </select>
           </div>
-          <div class="sm:col-span-2"><label for="bk-reason" class="wg-label">Reason for visit</label><textarea id="bk-reason" name="reason" rows="3" class="wg-input" placeholder="A short note is enough, for example “annual physical”."></textarea></div>
+          <div>
+            <label for="bk-time" class="wg-label">Time <span class="font-normal text-muted">(Central)</span></label>
+            <select id="bk-time" name="time" class="wg-input" required disabled>
+              <option value="">Choose a day first</option>
+            </select>
+          </div>
+          <div class="sm:col-span-2"><label for="bk-reason" class="wg-label">Reason for visit <span class="font-normal text-muted">(optional)</span></label><textarea id="bk-reason" name="reason" rows="3" class="wg-input" placeholder="A short note is enough, for example “annual physical”."></textarea></div>
           <div class="flex gap-3 rounded-xl bg-surface p-4 sm:col-span-2">
             <input id="bk-sms" name="sms_opt_in" type="checkbox" class="mt-1 size-5 shrink-0 accent-brand-dark" />
             <label for="bk-sms" class="text-sm leading-relaxed text-muted"><span class="font-medium text-navy">SMS opt-in.</span> By checking this box, I agree to receive SMS from WellGen Health. Message frequency may vary. Data rates may apply. Text HELP to {site.smsPhone.label} for help. Reply STOP to opt out. See our <a href="/legal/privacy-policy/" class="underline">Privacy Policy</a>.</label>
           </div>
         </div>
-        <button type="submit" class="mt-7 w-full rounded-full bg-cta px-8 py-4 text-lg font-semibold text-white transition hover:bg-cta-dark sm:w-auto">Request appointment</button>
+        <input type="text" name="company" tabindex="-1" autocomplete="off" aria-hidden="true" class="absolute -left-[9999px] size-px opacity-0" />
+        <Turnstile />
+        <button type="submit" class="mt-7 w-full rounded-full bg-cta px-8 py-4 text-lg font-semibold text-white transition hover:bg-cta-dark sm:w-auto" data-submit>Request appointment</button>
+        <div class="hidden" data-done role="status" tabindex="-1">
+          <p class="font-display text-3xl text-navy">Request received</p>
+          <p class="mt-3 text-[15px] text-muted" data-done-text></p>
+          <p class="mt-5 inline-block rounded-2xl bg-mist px-5 py-3">Booking code <span class="ml-2 font-display text-2xl tracking-wider text-navy" data-done-ref></span></p>
+          <p class="mt-5 text-[15px] text-muted">We've emailed you a copy. Our team confirms by email, usually within one business day.</p>
+          <a href="/book-an-appointment/" class="mt-6 inline-block font-semibold text-brand-dark underline-offset-4 hover:underline">Book another appointment</a>
+        </div>
       </form>
     </div>
   </section>
@@ -369,12 +392,139 @@ const latestPosts = (await getPosts()).slice(0, 3);
     schedule();
   }
 
-  // ---- Booking form: the provider list only shows people at the chosen clinic
-  const loc = document.querySelector<HTMLSelectElement>('#bk-location');
-  const prov = document.querySelector<HTMLSelectElement>('#bk-provider');
-  loc?.addEventListener('change', () => {
-    if (!prov) return;
-    [...prov.options].forEach((o) => { if (o.value) o.hidden = !!loc.value && o.dataset.location !== loc.value; });
-    if (prov.selectedOptions[0]?.hidden) prov.value = '';
-  });
+</script>
+
+<script>
+  // ---- Home page forms: book an appointment (#book) and schedule a call back (hero), connected to the booking backend
+  import { apiReady, clinicToday, addDays, dayLabel, getDays, getSlots, send, formData, clearFieldErrors, showFieldErrors, formMessage, busy } from '../lib/booking-api';
+
+  /** Swaps a form's fields for its "done" message. */
+  function showDone(form: HTMLFormElement) {
+    [...form.children].forEach((el) => { if (!(el as HTMLElement).matches('[data-done]')) (el as HTMLElement).hidden = true; });
+    const done = form.querySelector<HTMLElement>('[data-done]')!;
+    done.classList.remove('hidden');
+    form.classList.add('self-start'); // shrink the card to the message
+    done.focus({ preventScroll: true });
+  }
+
+  // ---------------------------------------------------------------- booking (#book)
+  const book = document.querySelector<HTMLFormElement>('form[data-home-booking]');
+  if (book) {
+    const loc = book.querySelector<HTMLSelectElement>('#bk-location')!;
+    const prov = book.querySelector<HTMLSelectElement>('#bk-provider')!;
+    const day = book.querySelector<HTMLSelectElement>('#bk-date')!;
+    const time = book.querySelector<HTMLSelectElement>('#bk-time')!;
+    let request = 0;
+    const reset = (sel: HTMLSelectElement, text: string) => { sel.innerHTML = `<option value="">${text}</option>`; sel.disabled = true; };
+
+    // the provider list only shows people at the chosen clinic
+    loc.addEventListener('change', () => {
+      [...prov.options].forEach((o) => { if (o.value) o.hidden = !!loc.value && o.dataset.location !== loc.value; });
+      if (prov.selectedOptions[0]?.hidden) prov.value = '';
+      prov.dispatchEvent(new Event('change'));
+    });
+
+    prov.addEventListener('change', async () => {
+      reset(time, 'Choose a day first');
+      if (!apiReady) return;
+      if (!prov.value) { reset(day, 'Choose a provider first'); return; }
+      // choosing a provider also sets their clinic
+      const at = prov.selectedOptions[0]?.dataset.location;
+      if (at && loc.value !== at) { loc.value = at; [...prov.options].forEach((o) => { if (o.value) o.hidden = o.dataset.location !== at; }); }
+      reset(day, 'Finding free days…');
+      const mine = ++request;
+      try {
+        const days = await getDays(prov.value, clinicToday(), 28);
+        if (mine !== request) return;
+        const free = Object.entries(days).filter(([, n]) => n > 0);
+        day.innerHTML = free.length
+          ? '<option value="">Select a day</option>' + free.map(([d, n]) => `<option value="${d}">${dayLabel(d, { weekday: 'short', month: 'short', day: 'numeric' })} (${n} free)</option>`).join('')
+          : '<option value="">No free days in the next 4 weeks</option>';
+        day.disabled = !free.length;
+      } catch (e) {
+        if (mine === request) reset(day, (e as Error).message);
+      }
+    });
+
+    async function loadTimes() {
+      reset(time, 'Loading times…');
+      if (!day.value) { reset(time, 'Choose a day first'); return; }
+      const mine = ++request;
+      try {
+        const slots = await getSlots(prov.value, day.value);
+        if (mine !== request) return;
+        time.innerHTML = slots.length
+          ? '<option value="">Select a time</option>' + slots.map((s) => `<option value="${s.time}">${s.label}</option>`).join('')
+          : '<option value="">This day just filled up</option>';
+        time.disabled = !slots.length;
+      } catch (e) {
+        if (mine === request) reset(time, (e as Error).message);
+      }
+    }
+    day.addEventListener('change', loadTimes);
+
+    book.addEventListener('submit', async (e) => {
+      if (!apiReady) return; // FormNotConnected shows its note
+      e.preventDefault();
+      clearFieldErrors(book);
+      formMessage(book, '');
+      if (!book.reportValidity()) return;
+      const button = book.querySelector<HTMLButtonElement>('[data-submit]');
+      busy(button, true);
+      const body = formData(book);
+      const { status, data } = await send('bookings', body);
+      busy(button, false);
+      if (data.ok) {
+        const clinic = loc.selectedOptions[0].textContent;
+        const who = prov.selectedOptions[0].textContent;
+        book.querySelector('[data-done-text]')!.textContent = `We're holding ${dayLabel(day.value)} at ${time.selectedOptions[0].textContent} with ${who} at ${clinic}.`;
+        book.querySelector('[data-done-ref]')!.textContent = data.ref!;
+        showDone(book);
+        return;
+      }
+      if (status === 409) {
+        await loadTimes();
+        formMessage(book, data.error ?? 'That time is no longer free. Please choose another.');
+        time.focus();
+        return;
+      }
+      if (data.fields) showFieldErrors(book, data.fields);
+      formMessage(book, data.error ?? 'Something went wrong. Please try again or call us.');
+    });
+  }
+
+  // ---------------------------------------------------------------- call back (hero)
+  const cb = document.querySelector<HTMLFormElement>('form[data-callback]');
+  if (cb) {
+    const date = cb.querySelector<HTMLInputElement>('#cb-date')!;
+    date.min = clinicToday();
+    date.max = addDays(clinicToday(), 90);
+
+    cb.addEventListener('submit', async (e) => {
+      if (!apiReady) return;
+      e.preventDefault();
+      clearFieldErrors(cb);
+      formMessage(cb, '');
+      if (!cb.reportValidity()) return;
+      const button = cb.querySelector<HTMLButtonElement>('[data-submit]');
+      busy(button, true);
+      const { data } = await send('callback', formData(cb));
+      busy(button, false);
+      if (data.ok) {
+        cb.querySelector('[data-done-text]')!.textContent = data.message ?? '';
+        showDone(cb);
+        return;
+      }
+      if (data.fields) showFieldErrors(cb, data.fields);
+      formMessage(cb, data.error ?? 'Something went wrong. Please try again or call us.');
+    });
+
+    cb.querySelector('[data-again]')?.addEventListener('click', () => {
+      cb.reset();
+      [...cb.children].forEach((el) => { (el as HTMLElement).hidden = false; });
+      cb.querySelector('[data-done]')!.classList.add('hidden');
+      formMessage(cb, '');
+      cb.querySelector<HTMLInputElement>('#cb-name')?.focus();
+    });
+  }
 </script>

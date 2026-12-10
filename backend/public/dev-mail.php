@@ -82,7 +82,9 @@ $h = fn ($s) => htmlspecialchars((string) $s, ENT_QUOTES, 'UTF-8');
         <div><b>To</b> <?= $h($current['to']) ?></div>
         <div><b>Subject</b> <?= $h($current['subject']) ?></div>
       </div>
-      <iframe sandbox="" srcdoc="<?= $h($current['html']) ?>" title="Email"></iframe>
+      <?php // links in the email open in a new tab, like in a real mail app
+            $html = preg_replace('/<head>/i', '<head><base target="_blank">', $current['html'], 1); ?>
+      <iframe sandbox="allow-popups allow-popups-to-escape-sandbox" srcdoc="<?= $h($html) ?>" title="Email"></iframe>
     <?php else: ?>
       <p class="empty">Choose an email on the left.</p>
     <?php endif; ?>

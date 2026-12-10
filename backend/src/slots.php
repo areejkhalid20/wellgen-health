@@ -52,16 +52,17 @@ function free_slots(array $provider, DateTimeImmutable $date): array
     $weekday = (int) $date->format('N'); // 1 = Monday … 7 = Sunday
     $day = $date->format('Y-m-d');
 
-    // Opening hours: the provider's own hours if any exist for that weekday, otherwise the clinic's
+    // Opening hours: a provider with their own hours (on any day) follows only those, so days they don't
+    // list are days off for them. Everyone else follows the clinic's hours.
+    $own = $pdo->prepare('SELECT COUNT(*) FROM working_hours WHERE provider_id = ?');
+    $own->execute([$provider['id']]);
+    $hasOwn = (int) $own->fetchColumn() > 0;
     $st = $pdo->prepare(
-        'SELECT provider_id, open_time, close_time FROM working_hours
-          WHERE clinic_id = ? AND weekday = ? AND (provider_id = ? OR provider_id IS NULL)
-          ORDER BY open_time'
+        'SELECT open_time, close_time FROM working_hours WHERE clinic_id = ? AND weekday = ? AND '
+        . ($hasOwn ? 'provider_id = ?' : 'provider_id IS NULL') . ' ORDER BY open_time'
     );
-    $st->execute([$provider['clinic_id'], $weekday, $provider['id']]);
-    $all = $st->fetchAll();
-    $own = array_values(array_filter($all, fn ($r) => $r['provider_id'] !== null));
-    $rows = $own ?: array_values(array_filter($all, fn ($r) => $r['provider_id'] === null));
+    $st->execute($hasOwn ? [$provider['clinic_id'], $weekday, $provider['id']] : [$provider['clinic_id'], $weekday]);
+    $rows = $st->fetchAll();
     if (!$rows) {
         return [];
     }

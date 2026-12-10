@@ -24,11 +24,15 @@ function admin_page_start(string $title, string $active = '', ?array $me = null)
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <title><?= h($title) ?> · WellGen admin</title>
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preload" href="assets/rubik.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="admin.css">
 </head><body>
 <?php if ($me): ?>
 <header class="top">
-  <a class="brand" href="index.php">WellGen <span>admin</span></a>
+  <a class="brand" href="index.php" aria-label="WellGen admin home"><img src="assets/wellgen-logo-white.png" alt="WellGen Health" width="89" height="48"><span>Admin</span></a>
   <nav aria-label="Admin menu">
     <?php foreach ($menu as $key => [$href, $label]): ?>
       <a href="<?= $href ?>"<?= $key === $active ? ' aria-current="page"' : '' ?>><?= h($label) ?></a>

@@ -21,6 +21,7 @@ if (field($in, 'company') !== '') {
     json_out(['ok' => true, 'ref' => 'XXXXXXXX', 'message' => 'Thank you.'], 201);
 }
 
+expire_pending_if_due();
 rate_limit('booking', (int) env('RATE_LIMIT_BOOKINGS', is_dev() ? '50' : '5'), 10);
 verify_turnstile($in);
 

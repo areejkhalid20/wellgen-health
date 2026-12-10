@@ -67,6 +67,25 @@ if (!is_dev() || !$local) {
     <div id="result" role="status"></div>
   </form>
 
+  <form class="card" id="cbform">
+    <h2>3. Call-back request (home page form)</h2>
+    <div class="row">
+      <div><label for="cb_name">Full name</label><input id="cb_name" name="full_name" value="Test Caller"></div>
+      <div><label for="cb_email">Email</label><input id="cb_email" name="email" type="email" value="caller@example.com"></div>
+    </div>
+    <div class="row">
+      <div><label for="cb_mobile">Mobile</label><input id="cb_mobile" name="mobile" value="(469) 555-0188"></div>
+      <div><label for="cb_landline">Landline (optional)</label><input id="cb_landline" name="landline"></div>
+    </div>
+    <div class="row">
+      <div><label for="cb_date">Preferred date</label><input id="cb_date" name="date" type="date"></div>
+      <div><label for="cb_time">Preferred time</label><select id="cb_time" name="time"><option value="">Select a time</option><?php foreach (CALLBACK_TIMES as $t): ?><option><?= $t ?></option><?php endforeach; ?></select></div>
+    </div>
+    <input class="trap" name="company" tabindex="-1" autocomplete="off" aria-hidden="true">
+    <button class="submit" id="cbsubmit">Schedule call back</button>
+    <div id="cbresult" role="status" style="display:none;padding:14px 16px;border-radius:12px;margin-top:16px"></div>
+  </form>
+
   <div class="card">
     <h2>Things to try</h2>
     <ul class="tips">
@@ -75,6 +94,7 @@ if (!is_dev() || !$local) {
       <li>Open this page in two tabs, pick the same time in both, submit both: the second says the time was just taken.</li>
       <li>Pick a Saturday or Sunday: no times. Pick today: only times at least 2 hours from now.</li>
       <li>Clear the email field and submit: you get a field error, nothing is saved.</li>
+      <li>Send a call-back request, then open <a href="admin/leads.php" target="_blank">Call-backs</a> in the admin panel and mark it as called or booked.</li>
     </ul>
   </div>
 </main>
@@ -132,5 +152,15 @@ $('form').addEventListener('submit', async (e) => {
   loadDays(); loadSlots();
 });
 loadProviders();
+
+$('cb_date').min = $('date').min;
+$('cbform').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const res = await fetch('api/callback.php', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(Object.fromEntries(new FormData($('cbform')))) });
+  const r = await res.json();
+  const box = $('cbresult'); box.style.display = 'block';
+  box.style.background = r.ok ? '#e7f6ec' : '#fdeaea'; box.style.border = '1px solid ' + (r.ok ? '#7cc596' : '#e9a1a4');
+  box.innerHTML = r.ok ? `<b>Saved.</b> ${r.message} <a href="admin/leads.php" target="_blank">See it in the admin panel →</a>` : `<b>${r.error}</b>${r.fields ? '<br>' + Object.values(r.fields).join('<br>') : ''}`;
+});
 </script>
 </body></html>

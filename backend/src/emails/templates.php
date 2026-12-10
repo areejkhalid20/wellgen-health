@@ -12,6 +12,30 @@ declare(strict_types=1);
 function render_email(string $template, array $v): array
 {
     $e = fn (string $k): string => htmlspecialchars((string) ($v[$k] ?? ''), ENT_QUOTES, 'UTF-8');
+    // Call-back emails use their own small set of fields
+    if ($template === 'callback_received') { // to the patient, right after the call-back form
+        return [
+            'We received your call-back request',
+            email_layout("We'll call you back", "
+                <p>Hi {$e('first_name')},</p>
+                <p>Thanks for contacting WellGen Health. We've received your request for a call back on <strong>" . $e('date_label') . ' around ' . $e('time_label') . "</strong> (Central Time).</p>
+                <p>One of our team will call you then. If you need us sooner, call <a href=\"tel:" . preg_replace('/\D/', '', (string) ($v['main_phone'] ?? '')) . "\" style=\"color:#2f6390\">" . $e('main_phone') . "</a>.</p>
+                <p style=\"color:#52606d;font-size:14px\">For a medical emergency, call 911.</p>"),
+            "Hi {$v['first_name']},\n\nThanks for contacting WellGen Health. We've received your request for a call back on {$v['date_label']} around {$v['time_label']} (Central Time).\n\nOne of our team will call you then. If you need us sooner, call {$v['main_phone']}.\n\nFor a medical emergency, call 911.",
+        ];
+    }
+    if ($template === 'admin_new_callback') { // to the staff inbox; no patient name or number
+        $admin = htmlspecialchars((string) ($v['admin_url'] ?? ''), ENT_QUOTES, 'UTF-8');
+        return [
+            "New call-back request: {$v['date_label']} around {$v['time_label']}",
+            email_layout('New call-back request', "
+                <p>Someone has asked us to call them back on <strong>" . $e('date_label') . ' around ' . $e('time_label') . "</strong> (Central Time).</p>
+                <p>Their name and number are in the admin panel only.</p>
+                " . button('Open the request', $admin)),
+            "Someone has asked us to call them back on {$v['date_label']} around {$v['time_label']} (Central Time).\n\nTheir name and number are in the admin panel only: {$v['admin_url']}",
+        ];
+    }
+
     $site = rtrim((string) ($v['site_url'] ?? 'https://wellgen-health.com'), '/');
     $when = $e('date_label') . ' at ' . $e('time_label');
     $details = details_table([
@@ -149,7 +173,7 @@ function email_layout(string $heading, string $body): string
       <h1 style="margin:0 0 16px;font-size:22px;color:#081832">$h</h1>
       $body
     </td></tr>
-    <tr><td style="padding:16px 8px;color:#52606d;font-size:12px;text-align:center">WellGen Health · Primary and specialty care across six clinics in Texas<br>This is an automatic message about an appointment request made on our website.</td></tr>
+    <tr><td style="padding:16px 8px;color:#52606d;font-size:12px;text-align:center">WellGen Health · Primary and specialty care across six clinics in Texas<br>This is an automatic message about a request you made on our website.</td></tr>
   </table>
 </td></tr></table>
 </body></html>

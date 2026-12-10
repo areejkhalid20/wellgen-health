@@ -55,7 +55,7 @@ $total = $counts[$tab];
 $pages = max(1, (int) ceil($total / $perPage));
 $page = min($page, $pages);
 $st = $pdo->prepare(
-    "SELECT b.id, b.ref, b.status, b.first_name, b.last_name, b.phone, b.created_at,
+    "SELECT b.id, b.ref, b.status, b.first_name, b.last_name, b.phone, b.created_at, b.appt_date, b.appt_time,
             DATE_FORMAT(b.appt_date, '%Y-%m-%d') AS d, TIME_FORMAT(b.appt_time, '%H:%i') AS t,
             p.name AS provider_name, c.name AS clinic_name
        FROM bookings b JOIN providers p ON p.id = b.provider_id JOIN clinics c ON c.id = b.clinic_id
@@ -97,7 +97,7 @@ admin_page_start('Bookings', 'bookings', $me);
   <p class="muted" style="padding:18px 4px">No bookings here<?= $keep ? ' with these filters' : '' ?>.</p>
 <?php else: ?>
   <table class="list">
-    <thead><tr><th>Appointment</th><th>Patient</th><th>Provider</th><?= $clinicId ? '' : '<th>Clinic</th>' ?><th>Status</th><th>Requested</th></tr></thead>
+    <thead><tr><th>Appointment</th><th>Patient</th><th>Provider</th><?= $clinicId ? '' : '<th>Clinic</th>' ?><th>Status</th><th><?= $tab === 'pending' ? 'Expires' : 'Requested' ?></th></tr></thead>
     <tbody>
     <?php foreach ($rows as $r): ?>
       <tr class="click" data-href="booking.php?id=<?= (int) $r['id'] ?>">
@@ -106,7 +106,11 @@ admin_page_start('Bookings', 'bookings', $me);
         <td><?= h($r['provider_name']) ?></td>
         <?= $clinicId ? '' : '<td>' . h($r['clinic_name']) . '</td>' ?>
         <td><?= status_badge($r['status']) ?></td>
-        <td class="muted"><?= h(ago($r['created_at'])) ?></td>
+        <?php if ($tab === 'pending'): $left = expires_at($r) - time(); ?>
+          <td<?= $left < 3 * 3600 ? ' style="color:var(--red-dark);font-weight:600"' : ' class="muted"' ?>><?= h(expires_in($r)) ?></td>
+        <?php else: ?>
+          <td class="muted"><?= h(ago($r['created_at'])) ?></td>
+        <?php endif; ?>
       </tr>
     <?php endforeach; ?>
     </tbody>

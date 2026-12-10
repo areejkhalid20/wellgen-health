@@ -5,14 +5,15 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import Breadcrumbs from '../components/Breadcrumbs.astro';
 import Photo from '../components/Photo.astro';
 import FormNotConnected from '../components/FormNotConnected.astro';
+import Turnstile from '../components/Turnstile.astro';
+import { apiReady } from '../lib/booking-api';
 import { site, locations, careNavigation } from '../data/site';
 import { providers } from '../data/providers';
 import { breadcrumbLd } from '../lib/schema';
 
 const bookable = providers.filter((p) => p.location);
-// Appointment time slots: change these to match clinic hours
-const timeSlots = ['9:00 AM', '9:30 AM', '10:00 AM', '10:30 AM', '11:00 AM', '11:30 AM', '12:00 PM', '1:00 PM', '1:30 PM', '2:00 PM', '2:30 PM', '3:00 PM', '3:30 PM', '4:00 PM'];
-const today = new Date().toISOString().slice(0, 10);
+// Days and times come live from the booking backend (clinic hours, days off and bookings already made).
+// They're set in the admin panel under "Hours & days off", not here.
 const stepTitle = 'flex items-center gap-4 font-display text-3xl text-navy';
 const stepNum = 'grid size-10 shrink-0 place-items-center rounded-full bg-navy font-sans text-lg font-semibold text-white';
 ---
@@ -30,9 +31,9 @@ const stepNum = 'grid size-10 shrink-0 place-items-center rounded-full bg-navy f
   </section>
 
   <div class="mx-auto grid max-w-7xl gap-10 px-6 py-14 lg:grid-cols-[minmax(0,1fr)_22rem] lg:gap-14 lg:py-20">
-    <form id="booking" class="space-y-14" data-pending-form data-booking novalidate>
+    <form id="booking" class="min-w-0 space-y-14" data-pending-form={apiReady ? undefined : ''} data-booking novalidate>
       <!-- 1. Clinic -->
-      <fieldset>
+      <fieldset class="min-w-0"><!-- min-w-0: let the day row scroll instead of stretching the page -->
         <legend class={stepTitle}><span class={stepNum}>1</span>Choose a clinic</legend>
         <ul class="mt-6 grid gap-3 sm:grid-cols-2">
           {locations.map((l) => (
@@ -58,23 +59,14 @@ const stepNum = 'grid size-10 shrink-0 place-items-center rounded-full bg-navy f
       </fieldset>
 
       <!-- 2. Provider -->
-      <fieldset>
+      <fieldset class="min-w-0"><!-- min-w-0: let the day row scroll instead of stretching the page -->
         <legend class={stepTitle}><span class={stepNum}>2</span>Choose a provider</legend>
         <p class="mt-2 text-[15px] text-muted sm:pl-14" data-provider-hint>Choose a clinic above to see the providers who work there.</p>
         <ul class="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          <li>
-            <label class="flex h-full cursor-pointer items-center gap-3 rounded-2xl bg-white p-3 ring-1 ring-field transition hover:ring-brand has-[:checked]:bg-mist has-[:checked]:ring-2 has-[:checked]:ring-brand-dark has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-brand">
-              <input type="radio" name="provider" value="" data-name="Any available provider" class="sr-only" checked />
-              <span class="grid size-14 shrink-0 place-items-center rounded-xl bg-navy text-white" aria-hidden="true">
-                <svg class="size-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="8" r="3.2"/><circle cx="17" cy="9" r="2.6"/><path d="M3 20a6 6 0 0 1 12 0M14 20a5 5 0 0 1 8-4"/></svg>
-              </span>
-              <span><span class="block font-semibold text-navy">Any available provider</span><span class="text-sm text-muted">The first open time</span></span>
-            </label>
-          </li>
           {bookable.map((p) => (
             <li data-at={p.location}>
               <label class="flex h-full cursor-pointer items-center gap-3 rounded-2xl bg-white p-3 ring-1 ring-field transition hover:ring-brand has-[:checked]:bg-mist has-[:checked]:ring-2 has-[:checked]:ring-brand-dark has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-brand">
-                <input type="radio" name="provider" value={p.slug} data-name={`${p.name}, ${p.credentials}`} data-location={p.location} class="sr-only" />
+                <input type="radio" name="provider" value={p.slug} data-name={`${p.name}, ${p.credentials}`} data-location={p.location} class="sr-only" required />
                 <span class="size-14 shrink-0 overflow-hidden rounded-xl bg-mist">
                   <Photo folder="providers" name={p.slug} alt="" widths={[120]} sizes="56px" hint={false} class="h-full w-full object-cover" />
                 </span>
@@ -83,37 +75,31 @@ const stepNum = 'grid size-10 shrink-0 place-items-center rounded-full bg-navy f
             </li>
           ))}
         </ul>
+        <p class="mt-3 hidden text-sm font-medium text-cta" data-error="provider">Please choose a provider.</p>
       </fieldset>
 
       <!-- 3. Date & time -->
-      <fieldset>
+      <fieldset class="min-w-0"><!-- min-w-0: let the day row scroll instead of stretching the page -->
         <legend class={stepTitle}><span class={stepNum}>3</span>Pick a day and time</legend>
-        <div class="mt-6 grid gap-6 sm:grid-cols-[16rem_minmax(0,1fr)]">
-          <div>
-            <label for="bk-date" class="wg-label">Preferred date</label>
-            <input id="bk-date" name="date" type="date" min={today} class="wg-input" required />
-            <p class="mt-2 hidden text-sm font-medium text-cta" data-error="date">Please pick a date.</p>
-          </div>
-          <div>
-            <p class="wg-label" id="time-label">Preferred time</p>
-            <ul class="flex flex-wrap gap-2" role="radiogroup" aria-labelledby="time-label">
-              {timeSlots.map((t) => (
-                <li>
-                  <label class="cursor-pointer">
-                    <input type="radio" name="time" value={t} class="peer sr-only" required />
-                    <span class="inline-block rounded-full bg-white px-4 py-2 text-[15px] font-medium text-navy ring-1 ring-field transition hover:ring-brand peer-checked:bg-navy peer-checked:text-white peer-checked:ring-navy peer-focus-visible:ring-2 peer-focus-visible:ring-brand">{t}</span>
-                  </label>
-                </li>
-              ))}
-            </ul>
-            <p class="mt-2 hidden text-sm font-medium text-cta" data-error="time">Please pick a time.</p>
-          </div>
+        <p class="mt-2 text-[15px] text-muted sm:pl-14" data-slot-hint aria-live="polite">Choose a provider to see their free times.</p>
+
+        <div class="mt-6" data-days-wrap hidden>
+          <p class="wg-label" id="day-label">Day</p>
+          <div class="-mx-1 flex snap-x gap-2 overflow-x-auto px-1 pb-3" role="radiogroup" aria-labelledby="day-label" data-days></div>
+          <button type="button" class="mt-1 text-sm font-semibold text-brand-dark underline-offset-4 hover:underline" data-more-days>Show later dates</button>
+          <p class="mt-2 hidden text-sm font-medium text-cta" data-error="date">Please pick a day.</p>
         </div>
-        <p class="mt-4 text-sm text-muted">This is a request: we’ll confirm the exact time with you, or suggest the nearest one that’s free.</p>
+
+        <div class="mt-8" data-times-wrap hidden>
+          <p class="wg-label" id="time-label">Time on <span data-times-day></span> <span class="font-normal text-muted">(Central Time)</span></p>
+          <ul class="flex flex-wrap gap-2" role="radiogroup" aria-labelledby="time-label" data-times></ul>
+          <p class="mt-2 hidden text-sm font-medium text-cta" data-error="time">Please pick a time.</p>
+        </div>
+        <p class="mt-6 text-sm text-muted">We hold the time you choose. Our team confirms it by email, usually within one business day.</p>
       </fieldset>
 
       <!-- 4. Details -->
-      <fieldset>
+      <fieldset class="min-w-0"><!-- min-w-0: let the day row scroll instead of stretching the page -->
         <legend class={stepTitle}><span class={stepNum}>4</span>Your details</legend>
         <div class="mt-6 grid gap-5 sm:grid-cols-2">
           <div><label for="bk-first" class="wg-label">First name</label><input id="bk-first" name="first_name" class="wg-input" autocomplete="given-name" required /></div>
@@ -131,11 +117,31 @@ const stepNum = 'grid size-10 shrink-0 place-items-center rounded-full bg-navy f
         </div>
       </fieldset>
 
+      <!-- spam trap: hidden from people, bots fill it in -->
+      <input type="text" name="company" tabindex="-1" autocomplete="off" aria-hidden="true" class="absolute -left-[9999px] size-px opacity-0" />
+      <Turnstile />
+
       <div class="flex flex-wrap items-center gap-4 border-t border-ice pt-8">
-        <button type="submit" class="rounded-full bg-cta px-10 py-4 text-lg font-semibold text-white transition hover:bg-cta-dark">Request appointment</button>
+        <button type="submit" class="rounded-full bg-cta px-10 py-4 text-lg font-semibold text-white transition hover:bg-cta-dark" data-submit>Request appointment</button>
         <p class="text-sm text-muted">For a medical emergency, call 911.</p>
       </div>
     </form>
+
+    <!-- Shown instead of the form once the request is saved -->
+    <section class="hidden self-start rounded-[2rem] bg-mist p-8 lg:p-12" data-booked tabindex="-1" aria-live="polite">
+      <span class="grid size-14 place-items-center rounded-full bg-brand-dark text-white" aria-hidden="true">
+        <svg class="size-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
+      </span>
+      <h2 class="mt-6 font-display text-4xl text-navy">Request received</h2>
+      <p class="mt-3 max-w-[52ch] text-lg text-muted">We're holding <b class="text-navy" data-booked-when></b> with <b class="text-navy" data-booked-provider></b> at <b class="text-navy" data-booked-clinic></b>.</p>
+      <p class="mt-6 inline-block rounded-2xl bg-white px-5 py-4 ring-1 ring-ice">Your booking code <span class="ml-2 font-display text-2xl tracking-wider text-navy" data-booked-ref></span></p>
+      <ul class="mt-8 space-y-3 text-[15px] text-ink">
+        <li class="flex gap-3"><span class="mt-2 size-1.5 shrink-0 rounded-full bg-brand-dark"></span><span>We've emailed a copy to <b data-booked-email></b>.</span></li>
+        <li class="flex gap-3"><span class="mt-2 size-1.5 shrink-0 rounded-full bg-brand-dark"></span><span>Our team confirms your appointment by email, usually within one business day.</span></li>
+        <li class="flex gap-3"><span class="mt-2 size-1.5 shrink-0 rounded-full bg-brand-dark"></span><span>Need to change it? Call the clinic and mention your booking code.</span></li>
+      </ul>
+      <a href="/book-an-appointment/" class="mt-9 inline-block rounded-full bg-navy px-6 py-3 font-semibold text-white hover:bg-brand-dark">Book another appointment</a>
+    </section>
 
     <!-- Summary -->
     <aside class="lg:sticky lg:top-28 lg:self-start">
@@ -143,10 +149,10 @@ const stepNum = 'grid size-10 shrink-0 place-items-center rounded-full bg-navy f
         <h2 class="font-display text-2xl">Your visit</h2>
         <dl class="mt-6 space-y-4 text-[15px]" aria-live="polite">
           <div><dt class="text-white/55">Clinic</dt><dd class="font-medium" data-sum="location">Not chosen yet</dd><dd class="text-sm text-white/60" data-sum="address"></dd></div>
-          <div><dt class="text-white/55">Provider</dt><dd class="font-medium" data-sum="provider">Any available provider</dd></div>
+          <div><dt class="text-white/55">Provider</dt><dd class="font-medium" data-sum="provider">Not chosen yet</dd></div>
           <div><dt class="text-white/55">When</dt><dd class="font-medium" data-sum="when">Not chosen yet</dd></div>
         </dl>
-        <button type="submit" form="booking" class="mt-7 w-full rounded-full bg-cta px-6 py-3.5 font-semibold text-white transition hover:bg-cta-dark">Request appointment</button>
+        <button type="submit" form="booking" class="mt-7 w-full rounded-full bg-cta px-6 py-3.5 font-semibold text-white transition hover:bg-cta-dark" data-aside-submit>Request appointment</button>
       </div>
       <div class="mt-4 rounded-[1.75rem] bg-mist p-7">
         <p class="font-semibold text-navy">Prefer to talk?</p>
@@ -162,36 +168,159 @@ const stepNum = 'grid size-10 shrink-0 place-items-center rounded-full bg-navy f
   <FormNotConnected />
 </BaseLayout>
 
+
 <script>
+  import { apiReady, clinicToday, addDays, dayLabel, getDays, getSlots, send, formData, clearFieldErrors, showFieldErrors, formMessage, busy } from '../lib/booking-api';
+
   const form = document.querySelector<HTMLFormElement>('#booking')!;
   const providerItems = [...form.querySelectorAll<HTMLElement>('[data-at]')];
-  const hint = form.querySelector<HTMLElement>('[data-provider-hint]');
-  const sum = (k: string) => document.querySelector<HTMLElement>(`[data-sum="${k}"]`);
+  const hint = form.querySelector<HTMLElement>('[data-provider-hint]')!;
+  const slotHint = form.querySelector<HTMLElement>('[data-slot-hint]')!;
+  const daysWrap = form.querySelector<HTMLElement>('[data-days-wrap]')!;
+  const daysBox = form.querySelector<HTMLElement>('[data-days]')!;
+  const moreDays = form.querySelector<HTMLButtonElement>('[data-more-days]')!;
+  const timesWrap = form.querySelector<HTMLElement>('[data-times-wrap]')!;
+  const timesBox = form.querySelector<HTMLElement>('[data-times]')!;
+  const sum = (k: string) => document.querySelector<HTMLElement>(`[data-sum="${k}"]`)!;
   const phoneLink = document.querySelector<HTMLAnchorElement>('[data-sum-phone]');
   const radio = (name: string) => form.querySelector<HTMLInputElement>(`input[name="${name}"]:checked`);
+  const errorSlot = (key: string) => form.querySelector<HTMLElement>(`[data-error="${key}"]`);
 
-  function update() {
+  const DAYS_STEP = 21;   // days shown at a time
+  const DAYS_MAX = 60;    // how far ahead patients can book (matches BOOKING_MAX_DAYS)
+  let loadedProvider = '';
+  let shownDays = 0;
+  let request = 0;        // ignores answers for a provider/day that is no longer selected
+
+  // ---------------------------------------------------------------- summary + provider list
+  function updateSummary() {
     const loc = radio('location');
-    // only show providers who work at the chosen clinic
-    // no clinic yet: only "Any available provider" shows, so the list stays short
     providerItems.forEach((li) => { li.hidden = !loc || li.dataset.at !== loc.value; });
     const prov = radio('provider');
-    if (prov && prov.value && prov.closest('li')?.hidden) form.querySelector<HTMLInputElement>('input[name="provider"][value=""]')!.checked = true;
-    if (hint) hint.textContent = loc ? `Showing providers at ${loc.dataset.name}.` : 'Choose a clinic above to see the providers who work there.';
+    if (prov && prov.closest('li')?.hidden) prov.checked = false;
+    hint.textContent = loc ? `Showing providers at ${loc.dataset.name}.` : 'Choose a clinic above to see the providers who work there.';
 
-    sum('location')!.textContent = loc ? `WellGen Health ${loc.dataset.name}` : 'Not chosen yet';
-    sum('address')!.textContent = loc?.dataset.address ?? '';
-    sum('provider')!.textContent = radio('provider')?.dataset.name ?? 'Any available provider';
+    sum('location').textContent = loc ? `WellGen Health ${loc.dataset.name}` : 'Not chosen yet';
+    sum('address').textContent = loc?.dataset.address ?? '';
+    sum('provider').textContent = radio('provider')?.dataset.name ?? 'Not chosen yet';
     if (phoneLink && loc?.dataset.phone) { phoneLink.textContent = loc.dataset.phone; phoneLink.href = `tel:+1${loc.dataset.phone.replace(/\D/g, '')}`; }
-    const date = form.querySelector<HTMLInputElement>('#bk-date')!.value;
-    const time = radio('time')?.value;
-    const day = date ? new Date(`${date}T12:00:00`).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' }) : '';
-    sum('when')!.textContent = day || time ? [day, time].filter(Boolean).join(' at ') : 'Not chosen yet';
-    // clear the "please choose" messages once they're answered
-    if (loc) form.querySelector('[data-error="location"]')?.classList.add('hidden');
-    if (date) form.querySelector('[data-error="date"]')?.classList.add('hidden');
-    if (time) form.querySelector('[data-error="time"]')?.classList.add('hidden');
+    const date = radio('date')?.value;
+    const time = radio('time');
+    sum('when').textContent = date ? `${dayLabel(date)}${time ? ` at ${time.dataset.label}` : ''}` : 'Not chosen yet';
+    for (const [key, ok] of [['location', !!loc], ['provider', !!radio('provider')], ['date', !!date], ['time', !!time]] as const) {
+      if (ok) errorSlot(key)?.classList.add('hidden');
+    }
   }
+
+  // ---------------------------------------------------------------- days
+  function resetTimes() {
+    timesBox.innerHTML = '';
+    timesWrap.hidden = true;
+  }
+
+  async function loadDays(reset: boolean) {
+    const provider = radio('provider')?.value ?? '';
+    if (!apiReady) {
+      slotHint.textContent = 'Online booking opens soon. Please call us to book in the meantime.';
+      return;
+    }
+    if (!provider) {
+      loadedProvider = '';
+      daysWrap.hidden = true;
+      resetTimes();
+      slotHint.textContent = 'Choose a provider to see their free times.';
+      return;
+    }
+    if (reset) {
+      if (provider === loadedProvider) return;
+      loadedProvider = provider;
+      shownDays = 0;
+      daysBox.innerHTML = '';
+      resetTimes();
+    }
+    const from = addDays(clinicToday(), shownDays);
+    const count = Math.min(DAYS_STEP, DAYS_MAX - shownDays);
+    const mine = ++request;
+    slotHint.textContent = 'Finding free times…';
+    try {
+      const days = await getDays(provider, from, count);
+      if (mine !== request) return;
+      shownDays += count;
+      for (const [date, n] of Object.entries(days)) daysBox.append(dayChip(date, n));
+      const anyFree = daysBox.querySelector('input:not(:disabled)');
+      daysWrap.hidden = false;
+      moreDays.hidden = shownDays >= DAYS_MAX;
+      slotHint.textContent = anyFree
+        ? `Showing free times for ${radio('provider')?.dataset.name}.`
+        : `No free times in the next ${shownDays} days. Try later dates, choose another provider, or call us.`;
+      // open the first day with free times, so patients see times straight away
+      if (reset && anyFree) {
+        (anyFree as HTMLInputElement).checked = true;
+        await loadTimes();
+      }
+    } catch (e) {
+      if (mine === request) slotHint.textContent = (e as Error).message;
+    }
+    updateSummary();
+  }
+
+  function dayChip(date: string, n: number): HTMLElement {
+    const label = document.createElement('label');
+    // relative: keeps the hidden radio inside the scrolling row (otherwise it widens the whole page)
+    label.className = 'relative shrink-0 snap-start cursor-pointer has-[:disabled]:cursor-not-allowed';
+    const free = n > 0;
+    label.innerHTML = `
+      <input type="radio" name="date" value="${date}" class="peer sr-only" ${free ? '' : 'disabled'} />
+      <span class="flex w-[4.75rem] flex-col items-center rounded-2xl bg-white px-2 py-3 text-center ring-1 ring-field transition hover:ring-brand peer-checked:bg-navy peer-checked:text-white peer-checked:ring-navy peer-focus-visible:ring-2 peer-focus-visible:ring-brand peer-disabled:bg-surface peer-disabled:text-muted peer-disabled:ring-ice peer-disabled:hover:ring-ice">
+        <span class="text-xs font-semibold uppercase tracking-wide opacity-70">${dayLabel(date, { weekday: 'short' })}</span>
+        <span class="font-display text-2xl leading-tight">${dayLabel(date, { day: 'numeric' })}</span>
+        <span class="text-xs">${dayLabel(date, { month: 'short' })}</span>
+        <span class="mt-1 text-[11px] font-medium">${free ? `${n} free` : 'No times'}</span>
+      </span>`;
+    label.title = free ? `${dayLabel(date)}: ${n} free time${n === 1 ? '' : 's'}` : `${dayLabel(date)}: no free times`;
+    return label;
+  }
+
+  // ---------------------------------------------------------------- times
+  async function loadTimes() {
+    const provider = radio('provider')?.value;
+    const date = radio('date')?.value;
+    if (!provider || !date) return;
+    const mine = ++request;
+    timesWrap.hidden = false;
+    form.querySelector('[data-times-day]')!.textContent = dayLabel(date);
+    timesBox.innerHTML = '<li class="text-[15px] text-muted">Loading times…</li>';
+    try {
+      const slots = await getSlots(provider, date);
+      if (mine !== request) return;
+      timesBox.innerHTML = '';
+      if (!slots.length) {
+        timesBox.innerHTML = '<li class="text-[15px] text-muted">This day just filled up. Please choose another day.</li>';
+      }
+      for (const s of slots) {
+        const li = document.createElement('li');
+        li.innerHTML = `<label class="relative cursor-pointer">
+          <input type="radio" name="time" value="${s.time}" data-label="${s.label}" class="peer sr-only" />
+          <span class="inline-block rounded-full bg-white px-4 py-2 text-[15px] font-medium text-navy ring-1 ring-field transition hover:ring-brand peer-checked:bg-navy peer-checked:text-white peer-checked:ring-navy peer-focus-visible:ring-2 peer-focus-visible:ring-brand">${s.label}</span>
+        </label>`;
+        timesBox.append(li);
+      }
+    } catch (e) {
+      if (mine === request) timesBox.innerHTML = `<li class="text-[15px] text-cta">${(e as Error).message}</li>`;
+    }
+    updateSummary();
+  }
+
+  // ---------------------------------------------------------------- events
+  form.addEventListener('change', (e) => {
+    const t = e.target as HTMLInputElement;
+    if (t.name === 'location') { updateSummary(); loadDays(true); }
+    else if (t.name === 'provider') { updateSummary(); loadDays(true); }
+    else if (t.name === 'date') { resetTimes(); loadTimes(); }
+    updateSummary();
+  });
+  form.addEventListener('input', updateSummary);
+  moreDays.addEventListener('click', () => loadDays(false));
 
   // Open with a clinic/provider chosen when the link says so: ?location=mesquite&provider=lilian-mabiru-np
   const params = new URLSearchParams(location.search);
@@ -199,22 +328,21 @@ const stepNum = 'grid size-10 shrink-0 place-items-center rounded-full bg-navy f
   const wantProv = params.get('provider') ?? '';
   const preLoc = wantLoc ? form.querySelector<HTMLInputElement>(`input[name="location"][value="${CSS.escape(wantLoc)}"]`) : null;
   const preProv = wantProv ? form.querySelector<HTMLInputElement>(`input[name="provider"][value="${CSS.escape(wantProv)}"]`) : null;
-  // A provider link without a clinic: choose that provider's clinic too
   const provClinic = preProv?.dataset.location ? form.querySelector<HTMLInputElement>(`input[name="location"][value="${CSS.escape(preProv.dataset.location)}"]`) : null;
   if (preLoc) preLoc.checked = true;
   else if (provClinic) provClinic.checked = true;
-  if (preProv) preProv.checked = true;
+  if (preProv && (!preLoc || preLoc.value === preProv.dataset.location)) preProv.checked = true;
+  updateSummary();
+  loadDays(true);
 
-  form.addEventListener('change', update);
-  form.addEventListener('input', update);
-  update();
-
-  // Friendly messages for the clinic, date and time choices (the other fields use the browser's own)
-  form.addEventListener('submit', (e) => {
+  // ---------------------------------------------------------------- submit
+  form.addEventListener('submit', async (e) => {
+    // Friendly messages for the choices; the browser checks the typed fields
     let firstBad: HTMLElement | null = null;
-    for (const key of ['location', 'date', 'time']) {
-      const ok = key === 'date' ? !!form.querySelector<HTMLInputElement>('#bk-date')!.value : !!radio(key);
-      const msg = form.querySelector<HTMLElement>(`[data-error="${key}"]`);
+    for (const key of ['location', 'provider', 'date', 'time']) {
+      const ok = !!radio(key);
+      const msg = errorSlot(key);
+      if (msg && !ok) msg.textContent = { location: 'Please choose a clinic.', provider: 'Please choose a provider.', date: 'Please pick a day.', time: 'Please pick a time.' }[key]!;
       msg?.classList.toggle('hidden', ok);
       if (!ok && !firstBad) firstBad = msg?.closest('fieldset') ?? null;
     }
@@ -222,6 +350,49 @@ const stepNum = 'grid size-10 shrink-0 place-items-center rounded-full bg-navy f
       e.preventDefault();
       e.stopImmediatePropagation();
       firstBad.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      return;
     }
-  }, { capture: true });
+    if (!apiReady) return; // FormNotConnected shows its note
+    e.preventDefault();
+    if (!form.reportValidity()) return;
+
+    clearFieldErrors(form);
+    formMessage(form, '');
+    const button = form.querySelector<HTMLButtonElement>('[data-submit]');
+    busy(button, true);
+    const body = formData(form);
+    const { status, data } = await send('bookings', body);
+    busy(button, false);
+
+    if (data.ok) {
+      const loc = radio('location')!;
+      const booked = document.querySelector<HTMLElement>('[data-booked]')!;
+      booked.querySelector('[data-booked-when]')!.textContent = sum('when').textContent;
+      booked.querySelector('[data-booked-provider]')!.textContent = radio('provider')!.dataset.name!;
+      booked.querySelector('[data-booked-clinic]')!.textContent = `WellGen Health ${loc.dataset.name}`;
+      booked.querySelector('[data-booked-ref]')!.textContent = data.ref!;
+      booked.querySelector('[data-booked-email]')!.textContent = String(body.email);
+      form.hidden = true;
+      document.querySelector<HTMLElement>('[data-aside-submit]')?.classList.add('hidden');
+      booked.classList.remove('hidden');
+      booked.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      booked.focus({ preventScroll: true });
+      return;
+    }
+    if (status === 409) {
+      // the time was taken a moment ago (or is no longer bookable): refresh the times for that day
+      const msg = errorSlot('time')!;
+      msg.textContent = data.error ?? 'That time is no longer free. Please choose another.';
+      msg.classList.remove('hidden');
+      await loadTimes();
+      msg.classList.remove('hidden');
+      timesWrap.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      return;
+    }
+    if (data.fields) {
+      const first = showFieldErrors(form, data.fields);
+      first?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+    formMessage(form, data.error ?? 'Something went wrong. Please try again or call us.');
+  }, { capture: true }); // runs before FormNotConnected's handler, so "please choose" messages come first
 </script>

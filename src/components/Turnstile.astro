@@ -1,0 +1,19 @@
+---
+// Cloudflare Turnstile bot check, shown only when PUBLIC_TURNSTILE_SITEKEY is set in .env (live site).
+// The widget adds a hidden "cf-turnstile-response" field to its form, which the booking backend checks.
+// Safe to use in several forms on one page: the Cloudflare script is only added once.
+const siteKey = import.meta.env.PUBLIC_TURNSTILE_SITEKEY as string | undefined;
+---
+{siteKey && (
+  <>
+    <div class="cf-turnstile mt-2" data-sitekey={siteKey} data-size="flexible"></div>
+    <script is:inline>
+      if (!document.querySelector('script[src*="challenges.cloudflare.com/turnstile"]')) {
+        const s = document.createElement('script');
+        s.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js';
+        s.async = true;
+        document.head.append(s);
+      }
+    </script>
+  </>
+)}

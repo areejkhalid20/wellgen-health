@@ -45,7 +45,7 @@ $pdo = db();
 // History: staff actions and emails, newest first
 $st = $pdo->prepare("SELECT a.created_at, a.action, a.details, u.name AS who FROM activity_log a LEFT JOIN admin_users u ON u.id = a.admin_id WHERE a.entity = 'booking' AND a.entity_id = ?");
 $st->execute([$id]);
-$events = array_map(fn ($r) => ['at' => $r['created_at'], 'text' => ucfirst(str_replace('_', ' ', $r['action'])) . ($r['details'] !== '' ? ': ' . $r['details'] : ''), 'who' => $r['who'] ?? 'Website'], $st->fetchAll());
+$events = array_map(fn ($r) => ['at' => $r['created_at'], 'text' => ucfirst(str_replace('_', ' ', $r['action'])) . ($r['details'] !== '' ? ': ' . $r['details'] : ''), 'who' => $r['who'] ?? ($r['action'] === 'created' ? 'Website' : 'System')], $st->fetchAll());
 $st = $pdo->prepare('SELECT created_at, template, recipient, status, error FROM email_log WHERE booking_id = ?');
 $st->execute([$id]);
 $lastPatientMailFailed = false;
@@ -83,7 +83,7 @@ admin_page_start('Booking ' . $b['ref'], 'bookings', $me);
     <?php if ($b['status'] === 'pending'): ?>
       <div class="card" style="border-color:var(--amber)">
         <h2>Waiting for a decision</h2>
-        <p>Requested <?= h(ago($b['created_at'])) ?>. If nobody responds, it expires <?= h(date('l \a\t g:i A', strtotime($b['created_at']) + 3600 * (int) env('PENDING_EXPIRY_HOURS', '24'))) ?>.</p>
+        <p>Requested <?= h(ago($b['created_at'])) ?>. If nobody responds, it expires <b><?= h(expires_in($b)) ?></b> (<?= h(date('l \a\t g:i A', expires_at($b))) ?>) and the patient is asked to choose a new time.</p>
         <form method="post">
           <?= csrf_field() ?>
           <label for="note-c">Note for the team (optional, not sent to the patient)</label>

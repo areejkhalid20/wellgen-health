@@ -77,4 +77,6 @@ set_exception_handler(function (Throwable $e): void {
 require_once APP_ROOT . '/src/http.php';
 require_once APP_ROOT . '/src/slots.php';
 require_once APP_ROOT . '/src/bookings.php';
+require_once APP_ROOT . '/src/leads.php';
 require_once APP_ROOT . '/src/mailer.php';
+require_once APP_ROOT . '/src/expiry.php';

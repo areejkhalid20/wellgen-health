@@ -15,6 +15,9 @@ $pending = $count("SELECT COUNT(*) FROM bookings WHERE status = 'pending'$scope"
 $today = $count("SELECT COUNT(*) FROM bookings WHERE status = 'confirmed' AND appt_date = CURDATE()$scope");
 $week = $count("SELECT COUNT(*) FROM bookings WHERE status = 'confirmed' AND appt_date BETWEEN CURDATE() AND CURDATE() + INTERVAL 6 DAY$scope");
 $leads = $count("SELECT COUNT(*) FROM leads WHERE status = 'new'");
+$hours = max(1, (int) env('PENDING_EXPIRY_HOURS', '24'));
+$soon = $count("SELECT COUNT(*) FROM bookings WHERE status = 'pending' AND (created_at <= NOW() - INTERVAL " . ($hours * 60 - 180) . " MINUTE OR TIMESTAMP(appt_date, appt_time) <= NOW() + INTERVAL 3 HOUR)$scope");
+$expiredWeek = $count("SELECT COUNT(*) FROM bookings WHERE status = 'expired' AND updated_at > NOW() - INTERVAL 7 DAY$scope");
 $failedMail = $count("SELECT COUNT(*) FROM email_log WHERE status = 'failed' AND created_at > NOW() - INTERVAL 7 DAY");
 
 $hour = (int) date('G');
@@ -29,9 +32,15 @@ admin_page_start('Dashboard', 'dashboard', $me);
   <a class="stat<?= $pending ? ' alert' : '' ?>" href="bookings.php?tab=pending"><b><?= $pending ?></b><span>Booking request<?= $pending === 1 ? '' : 's' ?> waiting for a decision</span></a>
   <a class="stat" href="bookings.php?tab=today"><b><?= $today ?></b><span>Confirmed appointment<?= $today === 1 ? '' : 's' ?> today</span></a>
   <a class="stat" href="bookings.php?tab=upcoming&amp;days=7"><b><?= $week ?></b><span>Confirmed in the next 7 days</span></a>
-  <a class="stat<?= $leads ? ' alert' : '' ?>" href="leads.php?status=new"><b><?= $leads ?></b><span>New call-back request<?= $leads === 1 ? '' : 's' ?></span></a>
+  <a class="stat<?= $leads ? ' alert' : '' ?>" href="leads.php?tab=new"><b><?= $leads ?></b><span>New call-back request<?= $leads === 1 ? '' : 's' ?></span></a>
 </div>
 
+<?php if ($soon): ?>
+  <div class="flash error"><b><?= $soon ?> request<?= $soon === 1 ? '' : 's' ?> will expire within 3 hours.</b> Confirm or decline <?= $soon === 1 ? 'it' : 'them' ?> soon, or the patient<?= $soon === 1 ? ' is' : 's are' ?> asked to book again. <a href="bookings.php?tab=pending">Open requests</a></div>
+<?php endif; ?>
+<?php if ($expiredWeek): ?>
+  <p class="muted" style="margin:-8px 0 20px"><?= $expiredWeek ?> request<?= $expiredWeek === 1 ? '' : 's' ?> expired unanswered in the last 7 days. <a href="bookings.php?tab=closed">See them</a></p>
+<?php endif; ?>
 <?php if ($failedMail): ?>
   <div class="flash error"><?= $failedMail ?> email<?= $failedMail === 1 ? '' : 's' ?> failed to send in the last 7 days. Check the email settings in <code>.env</code>.</div>
 <?php endif; ?>

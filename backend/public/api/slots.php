@@ -10,6 +10,7 @@ require __DIR__ . '/../../src/bootstrap.php';
 
 cors('GET');
 require_method('GET');
+expire_pending_if_due(); // frees times held by requests nobody answered (backup for the cron job)
 
 $provider = find_provider((string) ($_GET['provider'] ?? ''));
 if (!$provider) {

@@ -32,7 +32,7 @@ $noAccounts = (int) db()->query('SELECT COUNT(*) FROM admin_users')->fetchColumn
 
 admin_page_start('Sign in');
 ?>
-<div class="login-brand"><b>WellGen Health</b><span>Bookings admin</span></div>
+<div class="login-brand"><img src="assets/wellgen-logo-white.png" alt="WellGen Health" width="148" height="80"><span>Bookings admin</span></div>
 <?php if ($noAccounts): ?>
   <div class="flash info">No staff accounts yet. Create the first one with the command in <code>backend/README.md</code> (Module 5).</div>
 <?php endif; ?>

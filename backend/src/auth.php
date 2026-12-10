@@ -29,7 +29,7 @@ function admin_session(): void
         'path' => '/',
         'secure' => $https,       // HTTPS-only on the live server
         'httponly' => true,       // not readable by page scripts
-        'samesite' => 'Strict',
+        'samesite' => 'Lax',      // links from emails keep you signed in; forms are protected by the CSRF token
     ]);
     ini_set('session.use_strict_mode', '1');
     ini_set('session.gc_maxlifetime', (string) (MAX_HOURS * 3600));
@@ -85,6 +85,7 @@ function require_admin(string $role = 'staff'): array
         header('Location: login.php' . ($back && !str_contains($back, 'login.php') ? '?next=' . rawurlencode($back) : ''));
         exit;
     }
+    expire_pending_if_due(); // staff always see up-to-date statuses
     if ($role === 'admin' && $me['role'] !== 'admin') {
         http_response_code(403);
         admin_page_start('Not allowed', '', $me);
